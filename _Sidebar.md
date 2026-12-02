@@ -1,0 +1,22 @@
+# Optimization Wiki
+- [Home](Home)
+- **Foundations**
+  - [01 — Introduction to OR](01-Foundations-of-OR)
+- **Mathematical Programming**
+  - [02 — Linear Programming](02-Linear-Programming)
+  - [03 — Duality & Sensitivity](03-Duality-and-Sensitivity)
+  - [04 — Applications of LP](04-Applications-of-LP)
+- **Management Science**
+  - [05 — Project Management & Decision Analysis](05-Project-Management-and-Decision-Analysis)
+- **Discrete & Sequential Optimization**
+  - [07 — Integer Programming](07-Integer-Programming)
+  - [08 — Dynamic Programming](08-Dynamic-Programming)
+- **Stochastic & Supply Chain Models**
+  - [09 — Queueing Models](09-Queueing-Models)
+  - [10 — Inventory Control](10-Inventory-Control-and-Management)
+- **Continuous Optimization**
+  - [11 — Nonlinear Programming](11-Nonlinear-Programming)
+- **Reference**
+  - [Formula Sheet](Formula-Sheet)
+  - [Glossary](Glossary)
+  - [References](References-and-Further-Reading)
