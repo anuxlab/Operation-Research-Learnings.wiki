@@ -1,11 +1,15 @@
-# Operations Research GitHub Wiki — Revised Edition
+# Operations Research Wiki — Chapter 01 Pilot
 
-Contains 20 chapters from foundational OR through advanced optimisation and computational research, a navigable sidebar, formula sheet, glossary, recommended books, journals/conferences, tool guidance and runnable Python example.
+This is the revised chapter-first format pilot. It prioritizes worked calculations, visual explanations, real-world interpretation, and solved practice over long theoretical exposition.
 
-## Install as a GitHub Wiki
-1. Create/enable the repository Wiki.
-2. Clone `https://github.com/OWNER/REPOSITORY.wiki.git`.
-3. Copy the Markdown files in this archive into the wiki clone.
-4. Commit and push; inspect the rendered equations, tables and Mermaid diagram.
+## GitHub Wiki use
+1. Copy the Markdown page into the repository's Wiki, or publish this folder through a docs site.
+2. Copy `images/` alongside the Markdown page and preserve relative paths.
+3. Enable Mermaid rendering if your GitHub environment supports it; the SVG diagrams are included as portable fallbacks.
 
-The numerical datasets are illustrative classroom examples. Check model assumptions and independently verify any computed answer before using it operationally. GitHub Wiki renders Markdown, supported math and Mermaid diagrams; image assets can be added as the wiki grows.
+## Chapter contents
+- Why OR and how a decision problem becomes a mathematical model
+- Decision variables, objective functions, constraints, and feasible solutions
+- Modelling workflow and validation checklist
+- Three fully worked numerical problems
+- Practice questions with complete answers
