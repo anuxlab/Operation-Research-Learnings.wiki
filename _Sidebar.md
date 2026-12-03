@@ -1,8 +1,71 @@
-## Operations Research
-- [Home](Home)
-- **Foundations**
-  - [01 — Foundations of OR](01-Foundations-of-OR)
-- **Next chapters (planned)**
-  - [02 — Mathematical Modelling](02-Mathematical-Modelling)
-  - [03 — Linear Programming](03-Linear-Programming)
-  - [04 — Simplex, Duality & Sensitivity](04-Simplex-Duality-Sensitivity)
+### 📘 Operations Research Wiki
+
+**[🏠 Home](Home)**  
+**[🗺 Syllabus map](Syllabus-Map)**
+
+
+**Foundations**
+
+<details><summary>✅ 1. Foundations of Operations Research</summary>
+
+- [Introduction](Ch01-Foundations-of-OR#1-introduction)
+- [Visual explanation](Ch01-Foundations-of-OR#3-visual-explanation)
+- [Formulation](Ch01-Foundations-of-OR#4-mathematical-formulation)
+- [Worked examples](Ch01-Foundations-of-OR#5-worked-numerical-examples)
+- [Practice](Ch01-Foundations-of-OR#9-practice-problems)
+
+</details>
+
+<details><summary>✅ 2. Mathematical Modelling</summary>
+
+- [Modelling recipe](Ch02-Mathematical-Modelling#4-mathematical-formulation)
+- [Linearisation](Ch02-Mathematical-Modelling#4-mathematical-formulation)
+- [Worked examples](Ch02-Mathematical-Modelling#5-worked-numerical-examples)
+- [Practice](Ch02-Mathematical-Modelling#9-practice-problems)
+
+</details>
+
+<details><summary>✅ 3. Linear Programming</summary>
+
+- [Geometry & BFS](Ch03-Linear-Programming#4-mathematical-formulation)
+- [Graphical method](Ch03-Linear-Programming#5-worked-numerical-examples)
+- [Code](Ch03-Linear-Programming#6-computational-implementation)
+- [Practice](Ch03-Linear-Programming#9-practice-problems)
+
+</details>
+
+
+**Core methods**
+
+- 🚧 [4. Simplex Method, Duality and Sensitivity Analysis](Ch04-Simplex-Duality-Sensitivity)
+- 🚧 [5. Transportation and Assignment Problems](Ch05-Transportation-Assignment)
+- 🚧 [6. Network Optimisation](Ch06-Network-Optimisation)
+- 🚧 [7. Integer and Mixed-Integer Programming](Ch07-Integer-Programming)
+- 🚧 [8. Dynamic Programming](Ch08-Dynamic-Programming)
+
+**Planning & stochastic**
+
+- 🚧 [9. Project Management](Ch09-Project-Management)
+- 🚧 [10. Inventory and Supply-Chain Optimisation](Ch10-Inventory-and-Supply-Chain)
+- 🚧 [11. Queueing Theory](Ch11-Queueing-Theory)
+- 🚧 [12. Decision and Game Theory](Ch12-Decision-and-Game-Theory)
+
+**Advanced**
+
+- 🚧 [13. Nonlinear Optimisation](Ch13-Nonlinear-Optimisation)
+- 🚧 [14. Stochastic and Robust Optimisation](Ch14-Stochastic-and-Robust-Optimisation)
+- 🚧 [15. Multiobjective Optimisation](Ch15-Multiobjective-Optimisation)
+- 🚧 [16. Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics)
+
+**Practice & research**
+
+- 🚧 [17. Simulation and Stochastic Modelling](Ch17-Simulation)
+- 🚧 [18. Forecasting and Decision Support Systems](Ch18-Forecasting-and-DSS)
+- 🚧 [19. Computational Experiments and Research Methodology](Ch19-Computational-Experiments)
+
+**Resources**
+
+- [🛠 Tools & Frameworks](Tools-and-Frameworks)
+- [📚 Books & Journals](Recommended-Books-and-Journals)
+
+<sub>✅ written · 🚧 planned</sub>

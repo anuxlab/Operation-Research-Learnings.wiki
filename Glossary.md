@@ -1,3 +1,0 @@
-# Glossary
-
-**BFS:** Basic feasible solution. **CVaR:** Conditional value at risk. **DES:** Discrete-event simulation. **DSS:** Decision support system. **EVPI:** Expected value of perfect information. **LP:** Linear programming. **MCDM:** Multi-criteria decision making. **MILP:** Mixed-integer linear programming. **MDP:** Markov decision process. **NLP:** Nonlinear programming. **OR:** Operations Research. **Pareto efficient:** No objective can improve without worsening another. **Reduced cost:** Objective improvement indicator for a nonbasic variable. **Shadow price:** Local marginal objective value of a constraint RHS. **Verification:** Correct implementation. **Validation:** Adequacy as a representation of the real system.
