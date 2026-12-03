@@ -1,22 +1,33 @@
-# Optimization Wiki
+**Operations Research Wiki**
 - [Home](Home)
 - **Foundations**
-  - [01 — Introduction to OR](01-Foundations-of-OR)
-- **Mathematical Programming**
-  - [02 — Linear Programming](02-Linear-Programming)
-  - [03 — Duality & Sensitivity](03-Duality-and-Sensitivity)
-  - [04 — Applications of LP](04-Applications-of-LP)
-- **Management Science**
-  - [05 — Project Management & Decision Analysis](05-Project-Management-and-Decision-Analysis)
-- **Discrete & Sequential Optimization**
-  - [07 — Integer Programming](07-Integer-Programming)
-  - [08 — Dynamic Programming](08-Dynamic-Programming)
-- **Stochastic & Supply Chain Models**
-  - [09 — Queueing Models](09-Queueing-Models)
-  - [10 — Inventory Control](10-Inventory-Control-and-Management)
-- **Continuous Optimization**
-  - [11 — Nonlinear Programming](11-Nonlinear-Programming)
+  - [01. Foundations of OR](01-Foundations-of-OR)
+  - [02. Mathematical Modelling](02-Mathematical-Modelling)
+  - [03. Linear Programming](03-Linear-Programming)
+  - [04. Simplex, Duality & Sensitivity](04-Simplex-Duality-Sensitivity)
+- **Classical OR**
+  - [05. Transportation & Assignment](05-Transportation-Assignment)
+  - [06. Network Optimisation](06-Network-Optimisation)
+  - [07. Integer Programming](07-Integer-Programming)
+  - [08. Dynamic Programming](08-Dynamic-Programming)
+  - [09. Project Scheduling](09-Project-Management)
+  - [10. Inventory & Supply Chains](10-Inventory-Supply-Chains)
+  - [11. Queueing Theory](11-Queueing-Theory)
+  - [12. Decision Analysis & Game Theory](12-Decision-Game-Theory)
+- **Advanced Methods**
+  - [13. Nonlinear Optimisation](13-Nonlinear-Optimisation)
+  - [14. Stochastic Programming](14-Stochastic-Programming)
+  - [15. Robust Optimisation](15-Robust-Optimisation)
+  - [16. Multi-objective Optimisation](16-Multiobjective-Optimisation)
+  - [17. Heuristics & Metaheuristics](17-Heuristics-Metaheuristics)
+- **Research Practice**
+  - [18. Simulation](18-Simulation)
+  - [19. Forecasting & DSS](19-Forecasting-DSS)
+  - [20. Computational Experiments](20-Computational-Experiments)
+  - [Tools & Frameworks](Tools-and-Frameworks)
 - **Reference**
   - [Formula Sheet](Formula-Sheet)
   - [Glossary](Glossary)
+  - [Recommended Books](Recommended-Books)
+  - [Journals & Conferences](Journals-and-Conferences)
   - [References](References-and-Further-Reading)

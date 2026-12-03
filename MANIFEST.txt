@@ -1,20 +1,30 @@
-01-Foundations-of-OR.md	7501 bytes
-02-Linear-Programming.md	7052 bytes
-03-Duality-and-Sensitivity.md	5604 bytes
-04-Applications-of-LP.md	4105 bytes
-05-Project-Management-and-Decision-Analysis.md	4848 bytes
-07-Integer-Programming.md	4477 bytes
-08-Dynamic-Programming.md	3048 bytes
-09-Queueing-Models.md	3571 bytes
-10-Inventory-Control-and-Management.md	4311 bytes
-11-Nonlinear-Programming.md	4221 bytes
-Formula-Sheet.md	1068 bytes
-Glossary.md	1324 bytes
-Home.md	4042 bytes
-README.md	1257 bytes
-References-and-Further-Reading.md	3478 bytes
-_Sidebar.md	960 bytes
-images/eoq-cost.png	90520 bytes
-images/lp-feasible-region.png	66699 bytes
-images/mm1-waiting.png	66001 bytes
-images/optimization-landscape.png	339414 bytes
+01-Foundations-of-OR.md
+02-Mathematical-Modelling.md
+03-Linear-Programming.md
+04-Simplex-Duality-Sensitivity.md
+05-Transportation-Assignment.md
+06-Network-Optimisation.md
+07-Integer-Programming.md
+08-Dynamic-Programming.md
+09-Project-Management.md
+10-Inventory-Supply-Chains.md
+11-Queueing-Theory.md
+12-Decision-Game-Theory.md
+13-Nonlinear-Optimisation.md
+14-Stochastic-Programming.md
+15-Robust-Optimisation.md
+16-Multiobjective-Optimisation.md
+17-Heuristics-Metaheuristics.md
+18-Simulation.md
+19-Forecasting-DSS.md
+20-Computational-Experiments.md
+Formula-Sheet.md
+Glossary.md
+Home.md
+Journals-and-Conferences.md
+README.md
+Recommended-Books.md
+References-and-Further-Reading.md
+Tools-and-Frameworks.md
+_Sidebar.md
+images/or-project-workflow.svg
