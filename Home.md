@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 2 status:** Chapters **1–4** are complete (41 figures, 21 worked examples, 29 practice problems — every solution sits directly under its problem). Chapters 5–19 are scaffolded with their scope and will be filled in over the next drafts.
+> **Draft 3 status:** Chapters **1–6** are complete (63 figures, 37 worked examples, 47 practice problems — every solution sits directly under its problem). Chapters 7–19 are scaffolded with their scope and will be filled in over the next drafts.
 
 ## How to use this wiki
 
@@ -26,8 +26,8 @@ flowchart LR
 | 2 | [Mathematical Modelling](Ch02-Mathematical-Modelling) | ✅ written |
 | 3 | [Linear Programming: Formulation, Geometry, Graphical Method](Ch03-Linear-Programming) | ✅ written |
 | 4 | [Simplex Method, Duality and Sensitivity Analysis](Ch04-Simplex-Duality-Sensitivity) | ✅ written |
-| 5 | [Transportation and Assignment Problems](Ch05-Transportation-Assignment) | 🚧 planned |
-| 6 | [Network Optimisation](Ch06-Network-Optimisation) | 🚧 planned |
+| 5 | [Transportation and Assignment Problems](Ch05-Transportation-Assignment) | ✅ written |
+| 6 | [Network Optimisation](Ch06-Network-Optimisation) | ✅ written |
 | 7 | [Integer and Mixed-Integer Programming](Ch07-Integer-Programming) | 🚧 planned |
 | 8 | [Dynamic Programming](Ch08-Dynamic-Programming) | 🚧 planned |
 | 9 | [Project Management (CPM, PERT, DSM, M7 tools)](Ch09-Project-Management) | 🚧 planned |

@@ -47,8 +47,24 @@
 - [Practice with solutions](Ch04-Simplex-Duality-Sensitivity#9-practice-problems)
 
 </details>
-- 🚧 [5. Transportation and Assignment Problems](Ch05-Transportation-Assignment)
-- 🚧 [6. Network Optimisation](Ch06-Network-Optimisation)
+<details><summary>✅ 5. Transportation & Assignment</summary>
+
+- [Initial BFS: NWC, LCM, VAM](Ch05-Transportation-Assignment#5-worked-numerical-examples)
+- [MODI optimality test](Ch05-Transportation-Assignment#4-mathematical-formulation)
+- [Hungarian method](Ch05-Transportation-Assignment#4-mathematical-formulation)
+- [Bounded variables](Ch05-Transportation-Assignment#4-mathematical-formulation)
+- [Practice with solutions](Ch05-Transportation-Assignment#9-practice-problems)
+
+</details>
+<details><summary>✅ 6. Network Optimisation</summary>
+
+- [Shortest paths](Ch06-Network-Optimisation#4-mathematical-formulation)
+- [Spanning trees](Ch06-Network-Optimisation#5-worked-numerical-examples)
+- [Max flow / min cut](Ch06-Network-Optimisation#5-worked-numerical-examples)
+- [Min-cost flow](Ch06-Network-Optimisation#5-worked-numerical-examples)
+- [Practice with solutions](Ch06-Network-Optimisation#9-practice-problems)
+
+</details>
 - 🚧 [7. Integer and Mixed-Integer Programming](Ch07-Integer-Programming)
 - 🚧 [8. Dynamic Programming](Ch08-Dynamic-Programming)
 
