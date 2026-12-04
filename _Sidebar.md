@@ -37,7 +37,16 @@
 
 **Core methods**
 
-- 🚧 [4. Simplex Method, Duality and Sensitivity Analysis](Ch04-Simplex-Duality-Sensitivity)
+<details><summary>✅ 4. Simplex Method, Duality and Sensitivity Analysis</summary>
+
+- [Simplex derivation](Ch04-Simplex-Duality-Sensitivity#4-mathematical-formulation)
+- [Big-M & Two-phase](Ch04-Simplex-Duality-Sensitivity#5-worked-numerical-examples)
+- [Duality & dual simplex](Ch04-Simplex-Duality-Sensitivity#3-visual-explanation)
+- [Sensitivity analysis](Ch04-Simplex-Duality-Sensitivity#5-worked-numerical-examples)
+- [Code](Ch04-Simplex-Duality-Sensitivity#6-computational-implementation)
+- [Practice with solutions](Ch04-Simplex-Duality-Sensitivity#9-practice-problems)
+
+</details>
 - 🚧 [5. Transportation and Assignment Problems](Ch05-Transportation-Assignment)
 - 🚧 [6. Network Optimisation](Ch06-Network-Optimisation)
 - 🚧 [7. Integer and Mixed-Integer Programming](Ch07-Integer-Programming)

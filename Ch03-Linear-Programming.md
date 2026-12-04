@@ -6,7 +6,7 @@
 > **Prerequisites:** [Chapter 2](Ch02-Mathematical-Modelling), matrices & linear systems  
 > **Runnable code:** `code/ch03_examples.py`, `code/ch03_research_experiment.py` · **Figures:** `code/generate_figures.py`
 
-**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems](#9-practice-problems) · [10 Complete solutions](#10-complete-solutions) · [11 References](#11-references)
+**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems with solutions](#9-practice-problems) · [10 References](#10-references)
 
 ---
 
@@ -74,77 +74,108 @@ flowchart TD
 
 ### 4.1 General LP and matrix notation
 
-$$
+
+```math
 \begin{aligned}
 \max\ & z=c^\top x \\
 \text{s.t. }& Ax\le b,\\
 & x\ge 0,
 \end{aligned}
 \qquad c\in\mathbb R^n,\ A\in\mathbb R^{m\times n},\ b\in\mathbb R^m .
-$$
+```
 
-Written out: $z=\sum_j c_jx_j$ and, for each constraint $i$, $\sum_j a_{ij}x_j\le b_i$. The **feasible region** is $P=\{x\in\mathbb R^n: Ax\le b,\ x\ge0\}$.
+
+Written out: $`z=\sum_j c_jx_j`$ and, for each constraint $`i`$, $`\sum_j a_{ij}x_j\le b_i`$. The **feasible region** is $`P=\{x\in\mathbb R^n: Ax\le b,\ x\ge0\}`$.
 
 ### 4.2 Canonical and standard forms
 
 | Form | Statement | Use |
 |---|---|---|
-| **Canonical (max)** | $\max c^\top x,\ Ax\le b,\ x\ge0$ | Graphical method, duality statements |
-| **Canonical (min)** | $\min c^\top x,\ Ax\ge b,\ x\ge0$ | Diet-type problems |
-| **Standard** | $\min c^\top x,\ Ax=b,\ x\ge0,\ b\ge0$, $A\in\mathbb R^{m\times n}$ of rank $m$ | Simplex algorithm |
+| **Canonical (max)** | $`\max c^\top x,\ Ax\le b,\ x\ge0`$ | Graphical method, duality statements |
+| **Canonical (min)** | $`\min c^\top x,\ Ax\ge b,\ x\ge0`$ | Diet-type problems |
+| **Standard** | $`\min c^\top x,\ Ax=b,\ x\ge0,\ b\ge0`$, $`A\in\mathbb R^{m\times n}`$ of rank $`m`$ | Simplex algorithm |
 
 **Conversion rules**
 
 | Original | Convert by |
 |---|---|
-| maximise $f$ | minimise $-f$ |
-| $a^\top x\le b$ | add **slack** $s\ge0$: $a^\top x+s=b$ |
-| $a^\top x\ge b$ | subtract **surplus** $s\ge0$: $a^\top x-s=b$ |
-| free variable $x_j$ | $x_j=x_j^+-x_j^-$, $x_j^\pm\ge0$ |
-| $x_j\le0$ | substitute $x_j=-x_j'$, $x_j'\ge0$ |
-| $b_i<0$ | multiply the row by $-1$ (flips the inequality) |
+| maximise $`f`$ | minimise $`-f`$ |
+| $`a^\top x\le b`$ | add **slack** $`s\ge0`$: $`a^\top x+s=b`$ |
+| $`a^\top x\ge b`$ | subtract **surplus** $`s\ge0`$: $`a^\top x-s=b`$ |
+| free variable $`x_j`$ | $`x_j=x_j^+-x_j^-`$, $`x_j^\pm\ge0`$ |
+| $`x_j\le0`$ | substitute $`x_j=-x_j'`$, $`x_j'\ge0`$ |
+| $`b_i<0`$ | multiply the row by $`-1`$ (flips the inequality) |
 | equality | leave as is |
 
 ### 4.3 Convex sets and polyhedra
 
-* A set $S$ is **convex** if $x,y\in S,\ \lambda\in[0,1]\Rightarrow\lambda x+(1-\lambda)y\in S$.
-* A **half-space** $\{x:a^\top x\le\beta\}$ is convex; so is any **intersection** of convex sets. Therefore *every LP feasible region (an intersection of half-spaces) is a convex polyhedron*. *Proof of the intersection claim:* if $x,y$ belong to every $S_k$, so does $\lambda x+(1-\lambda)y$, because each $S_k$ is convex.
-* A **convex combination** of points $v_1,\dots,v_k$ is $\sum\lambda_iv_i$ with $\lambda_i\ge0,\sum\lambda_i=1$.
-* A point $x\in P$ is an **extreme point** (vertex) if it cannot be written as $\lambda y+(1-\lambda)z$ with $y\ne z\in P$, $0<\lambda<1$ — it does not lie in the *interior of any segment* in $P$.
+* A set $`S`$ is **convex** if $`x,y\in S,\ \lambda\in[0,1]\Rightarrow\lambda x+(1-\lambda)y\in S`$.
+* A **half-space** $`\{x:a^\top x\le\beta\}`$ is convex; so is any **intersection** of convex sets. Therefore *every LP feasible region (an intersection of half-spaces) is a convex polyhedron*. *Proof of the intersection claim:* if $`x,y`$ belong to every $`S_k`$, so does $`\lambda x+(1-\lambda)y`$, because each $`S_k`$ is convex.
+* A **convex combination** of points $`v_1,\dots,v_k`$ is $`\sum\lambda_iv_i`$ with $`\lambda_i\ge0,\sum\lambda_i=1`$.
+* A point $`x\in P`$ is an **extreme point** (vertex) if it cannot be written as $`\lambda y+(1-\lambda)z`$ with $`y\ne z\in P`$, $`0<\lambda<1`$ — it does not lie in the *interior of any segment* in $`P`$.
 * A **bounded** polyhedron (polytope) equals the convex hull of its extreme points (finite-dimensional Minkowski/Krein–Milman theorem; see [Bazaraa, Jarvis & Sherali, *Linear Programming and Network Flows*](https://openlibrary.org/search?q=Bazaraa+Jarvis+Sherali+Linear+Programming+and+Network+Flows)). An unbounded polyhedron is the convex hull of its extreme points **plus** non-negative combinations of *extreme directions*.
 
-**Why the optimum is at a vertex (bounded case).** If $P=\operatorname{conv}\{v_1,\dots,v_k\}$ and $x=\sum\lambda_iv_i$, then $c^\top x=\sum\lambda_ic^\top v_i\le\max_ic^\top v_i$. So the best vertex is at least as good as any point.
+**Why the optimum is at a vertex (bounded case).** If $`P=\operatorname{conv}\{v_1,\dots,v_k\}`$ and $`x=\sum\lambda_iv_i`$, then $`c^\top x=\sum\lambda_ic^\top v_i\le\max_ic^\top v_i`$. So the best vertex is at least as good as any point.
 
 ### 4.4 Basic feasible solutions (BFS)
 
-Take the standard form $Ax=b$, $x\ge0$, $A$ of full row rank $m$. Choose $m$ linearly independent columns forming a **basis matrix** $B$; let $N$ be the remaining columns. Then
-$$x_B=B^{-1}b,\qquad x_N=0$$
-is a **basic solution**; it is a **basic feasible solution** if also $x_B\ge0$. If some component of $x_B$ is 0 the BFS is **degenerate**. With $n$ columns there are at most $\binom nm$ basic solutions.
+Take the standard form $`Ax=b`$, $`x\ge0`$, $`A`$ of full row rank $`m`$. Choose $`m`$ linearly independent columns forming a **basis matrix** $`B`$; let $`N`$ be the remaining columns. Then
 
-**Theorem 1 (extreme point ⇔ BFS).** $x\in P=\{Ax=b,x\ge0\}$ is an extreme point iff the columns of $A$ corresponding to its positive components are linearly independent (i.e. $x$ is a BFS).
 
-*Proof.* (⇐) Let the support columns be independent and suppose $x=\lambda y+(1-\lambda)z$ with $y,z\in P$, $0<\lambda<1$. If $x_j=0$ then $y_j=z_j=0$ (non-negative numbers averaging to zero). So $y-z$ is supported on the support of $x$ and $A(y-z)=b-b=0$; independence of the support columns forces $y=z$. Hence $x$ is extreme.
-(⇒) If the support columns were dependent, there is $d\neq0$, zero outside the support, with $Ad=0$. For small $\varepsilon>0$ both $x\pm\varepsilon d\ge0$ and satisfy $A(x\pm\varepsilon d)=b$, and $x$ is their midpoint — not extreme. ∎
+```math
+x_B=B^{-1}b,\qquad x_N=0
+```
 
-**Theorem 2 (existence of an optimal BFS — the fundamental theorem of LP).** If the standard-form LP $\min c^\top x$, $Ax=b$, $x\ge0$ has an optimal solution, then it has an optimal basic feasible solution.
 
-*Proof.* Among all optimal solutions choose $x$ with the fewest positive components. If the support columns are independent we are done (Theorem 1). Otherwise take $d\ne0$ with $Ad=0$ and support inside that of $x$. For small $|\varepsilon|$, $x+\varepsilon d$ is feasible; since $x$ is optimal, $c^\top(x+\varepsilon d)\ge c^\top x$ for both signs of $\varepsilon$, which forces $c^\top d=0$. Replace $d$ by $-d$ if necessary so that $d$ has a negative component. Increase $t$ from 0 until the first component $x_j+td_j$ reaches 0. Then $x+td$ is feasible, has the same objective value (hence optimal), and has strictly fewer positive components — contradicting the choice of $x$. ∎
+is a **basic solution**; it is a **basic feasible solution** if also $`x_B\ge0`$. If some component of $`x_B`$ is 0 the BFS is **degenerate**. With $`n`$ columns there are at most $`\binom nm`$ basic solutions.
 
-**Consequence.** To solve an LP it suffices to search the (finitely many) BFS — at most $\binom nm$ — which is the foundation for the simplex method (Ch 4).
+**Theorem 1 (extreme point ⇔ BFS).** $`x\in P=\{Ax=b,\ x\ge0\}`$ is an extreme point iff the columns of $`A`$ for its positive components are linearly independent (i.e. $`x`$ is a BFS).
+
+*Proof (⇐).* Assume the support columns are independent.
+
+* Suppose $`x=\lambda y+(1-\lambda)z`$ with $`y,z\in P`$ and $`0<\lambda<1`$.
+* If $`x_j=0`$ then $`y_j=z_j=0`$ (non-negative numbers whose weighted average is 0).
+* So $`y-z`$ is supported on the support of $`x`$.
+* Also $`A(y-z)=b-b=0`$.
+* Independence of the support columns forces $`y-z=0`$, i.e. $`y=z`$.
+* Hence $`x`$ is an extreme point.
+
+*Proof (⇒).* Assume the support columns are dependent.
+
+* Then there is $`d\ne0`$, zero outside the support, with $`Ad=0`$.
+* For small $`\varepsilon>0`$: $`x\pm\varepsilon d\ge0`$ and $`A(x\pm\varepsilon d)=b`$.
+* So $`x\pm\varepsilon d\in P`$ and $`x`$ is their midpoint.
+* Hence $`x`$ is **not** extreme. ∎
+
+**Theorem 2 (existence of an optimal BFS — fundamental theorem of LP).** If $`\min c^\top x`$, $`Ax=b`$, $`x\ge0`$ has an optimal solution, it has an optimal basic feasible solution.
+
+*Proof.*
+
+1. Among all optimal solutions choose $`x`$ with the **fewest positive components**.
+2. If the support columns are independent, $`x`$ is a BFS (Theorem 1) — done.
+3. Otherwise take $`d\ne0`$ with $`Ad=0`$ and support inside that of $`x`$.
+4. For small $`|\varepsilon|`$, $`x+\varepsilon d`$ is feasible.
+5. Since $`x`$ is optimal, $`c^\top(x+\varepsilon d)\ge c^\top x`$ for both signs of $`\varepsilon`$, which forces $`c^\top d=0`$.
+6. Replace $`d`$ by $`-d`$ if needed so that $`d`$ has a negative component.
+7. Increase $`t`$ from 0 until the first component $`x_j+td_j`$ reaches 0.
+8. Then $`x+td`$ is feasible, has the same objective value (so is optimal), and has **strictly fewer** positive components.
+9. This contradicts the choice of $`x`$. ∎
+
+**Consequence.** To solve an LP it suffices to search the (finitely many) BFS — at most $`\binom nm`$ — which is the foundation for the simplex method (Ch 4).
 
 ### 4.5 Row operations and pivoting
 
-The system $Ax=b$ is represented by the augmented matrix $[A\,|\,b]$. Three **elementary row operations** do not change the solution set: (i) swap two rows; (ii) multiply a row by a non-zero constant; (iii) add a multiple of one row to another.
+The system $`Ax=b`$ is represented by the augmented matrix $`[A\,|\,b]`$. Three **elementary row operations** do not change the solution set: (i) swap two rows; (ii) multiply a row by a non-zero constant; (iii) add a multiple of one row to another.
 
-A **pivot** on element $(r,k)$ (non-zero): divide row $r$ by $a_{rk}$, then subtract $a_{ik}\times$(new row $r$) from every other row $i$, making column $k$ a unit vector. This brings variable $x_k$ **into** the basis and removes the variable that was basic in row $r$. Geometrically a pivot moves to an *adjacent vertex*. Choosing $r$ by the **minimum-ratio test** $\min_i\{b_i/a_{ik}:a_{ik}>0\}$ keeps the right-hand side non-negative (feasibility).
+A **pivot** on element $`(r,k)`$ (non-zero): divide row $`r`$ by $`a_{rk}`$, then subtract $`a_{ik}\times`$(new row $`r`$) from every other row $`i`$, making column $`k`$ a unit vector. This brings variable $`x_k`$ **into** the basis and removes the variable that was basic in row $`r`$. Geometrically a pivot moves to an *adjacent vertex*. Choosing $`r`$ by the **minimum-ratio test** $`\min_i\{b_i/a_{ik}:a_{ik}>0\}`$ keeps the right-hand side non-negative (feasibility).
 
 ### 4.6 The graphical method (two variables)
 
-1. Plot each constraint as a line; shade the feasible side; include $x_1,x_2\ge0$.
-2. Identify the feasible region $P$ (intersection of shaded sides).
+1. Plot each constraint as a line; shade the feasible side; include $`x_1,x_2\ge0`$.
+2. Identify the feasible region $`P`$ (intersection of shaded sides).
 3. Find all corner points (solve pairs of binding lines; check feasibility).
-4. Draw an **iso-objective line** $c_1x_1+c_2x_2=k$ and slide it in the improving direction ($\nabla z=c$ for max, $-c$ for min).
-5. The last point touched is optimal; evaluate $z$ at the corners to confirm.
+4. Draw an **iso-objective line** $`c_1x_1+c_2x_2=k`$ and slide it in the improving direction ($`\nabla z=c`$ for max, $`-c`$ for min).
+5. The last point touched is optimal; evaluate $`z`$ at the corners to confirm.
 
 ### 4.7 Special cases and degeneracy
 
@@ -154,10 +185,10 @@ A **pivot** on element $(r,k)$ (non-zero): divide row $r$ by $a_{rk}$, then subt
 | **Alternate optima** | iso-line parallel to a constraint edge and touches the whole edge | a non-basic variable with reduced cost 0 |
 | **Unbounded** | improving direction stays in the region forever | entering column with no positive entry |
 | **Infeasible** | constraints have no common point | artificial variable stays positive at the end of Phase I |
-| **Redundant constraint** | removing it does not change $P$ | slack always positive |
-| **Degenerate vertex** | more than $n$ constraint lines through one vertex | a basic variable equal to 0; ties in the ratio test |
+| **Redundant constraint** | removing it does not change $`P`$ | slack always positive |
+| **Degenerate vertex** | more than $`n`$ constraint lines through one vertex | a basic variable equal to 0; ties in the ratio test |
 
-**Degeneracy.** At a degenerate vertex several bases represent the same point; a simplex pivot may change the basis without changing the vertex (a "stall"), and in rare cases the algorithm can **cycle**. Remedies: Bland's smallest-index rule ([Bland 1977](https://doi.org/10.1287/moor.2.2.103)), lexicographic ratio tests, or small perturbations of $b$ (details in Ch 4).
+**Degeneracy.** At a degenerate vertex several bases represent the same point; a simplex pivot may change the basis without changing the vertex (a "stall"), and in rare cases the algorithm can **cycle**. Remedies: Bland's smallest-index rule ([Bland 1977](https://doi.org/10.1287/moor.2.2.103)), lexicographic ratio tests, or small perturbations of $`b`$ (details in Ch 4).
 
 ---
 
@@ -168,152 +199,251 @@ A **pivot** on element $(r,k)$ (non-zero): divide row $r$ by $a_{rk}$, then subt
 **Word problem.** A workshop makes tables (T) and chairs (C). A table earns ₹50 profit and a chair ₹40. Each table needs 2 carpentry-hours and 1 finishing-hour; each chair needs 1 carpentry-hour and 1 finishing-hour. Per week there are 100 carpentry-hours and 80 finishing-hours available, and the market takes at most 40 tables.
 
 **Step 1 — Model.**
-$$\max z=50T+40C\quad\text{s.t. }2T+C\le100\ (\text{carpentry}),\ \ T+C\le80\ (\text{finishing}),\ \ T\le40\ (\text{demand}),\ \ T,C\ge0.$$
+
+
+```math
+\max z=50T+40C\quad\text{s.t. }2T+C\le100\ (\text{carpentry}),\ \ T+C\le80\ (\text{finishing}),\ \ T\le40\ (\text{demand}),\ \ T,C\ge0.
+```
+
 
 **Step 2 — Plot the constraint lines (intercepts).**
 
-| Line | $T$-intercept ($C=0$) | $C$-intercept ($T=0$) |
+| Line | $`T`$-intercept ($`C=0`$) | $`C`$-intercept ($`T=0`$) |
 |---|---|---|
-| $2T+C=100$ | $(50,0)$ | $(0,100)$ |
-| $T+C=80$ | $(80,0)$ | $(0,80)$ |
-| $T=40$ | vertical line | — |
+| $`2T+C=100`$ | $`(50,0)`$ | $`(0,100)`$ |
+| $`T+C=80`$ | $`(80,0)`$ | $`(0,80)`$ |
+| $`T=40`$ | vertical line | — |
 
 **Step 3 — Corner points of the feasible region.** Intersect pairs of binding lines and keep the feasible points:
 
-| Corner | Lines meeting | Feasibility check | $z=50T+40C$ |
+| Corner | Lines meeting | Feasibility check | $`z=50T+40C`$ |
 |---|---|---|---|
-| $(0,0)$ | $T=0,C=0$ | all constraints hold | $0$ |
-| $(40,0)$ | $T=40,\ C=0$ | $2(40)=80\le100$ ✓ | $2000$ |
-| $(40,20)$ | $T=40,\ 2T+C=100$ | $C=20$; $T+C=60\le80$ ✓ | $2000+800=2800$ |
-| $(20,60)$ | $2T+C=100,\ T+C=80$ | subtract: $T=20,C=60$; $T=20\le40$ ✓ | $1000+2400=\mathbf{3400}$ |
-| $(0,80)$ | $T=0,\ T+C=80$ | $2(0)+80=80\le100$ ✓ | $3200$ |
+| $`(0,0)`$ | $`T=0,C=0`$ | all constraints hold | $`0`$ |
+| $`(40,0)`$ | $`T=40,\ C=0`$ | $`2(40)=80\le100`$ ✓ | $`2000`$ |
+| $`(40,20)`$ | $`T=40,\ 2T+C=100`$ | $`C=20`$; $`T+C=60\le80`$ ✓ | $`2000+800=2800`$ |
+| $`(20,60)`$ | $`2T+C=100,\ T+C=80`$ | subtract: $`T=20,C=60`$; $`T=20\le40`$ ✓ | $`1000+2400=\mathbf{3400}`$ |
+| $`(0,80)`$ | $`T=0,\ T+C=80`$ | $`2(0)+80=80\le100`$ ✓ | $`3200`$ |
 
-*(Rejected intersections: $2T+C=100$ with $C=0$ gives $(50,0)$ which violates $T\le40$; $T=40$ with $T+C=80$ gives $(40,40)$ violating carpentry $80+40=120>100$.)*
+*(Rejected intersections: $`2T+C=100`$ with $`C=0`$ gives $`(50,0)`$ which violates $`T\le40`$; $`T=40`$ with $`T+C=80`$ gives $`(40,40)`$ violating carpentry $`80+40=120>100`$.)*
 
-**Step 4 — Iso-profit line.** $50T+40C=k$ has slope $-50/40=-1.25$. Sliding it up-right to the last touching point gives $k=3400$ at $(20,60)$.
+**Step 4 — Iso-profit line.** $`50T+40C=k`$ has slope $`-50/40=-1.25`$. Sliding it up-right to the last touching point gives $`k=3400`$ at $`(20,60)`$.
 
-**Step 5 — Answer.** Make **20 tables and 60 chairs**, profit **₹3400**. Slack: carpentry $2(20)+60=100$ (used fully), finishing $20+60=80$ (used fully), demand $20\le40$ (**20 tables of unused market**).
+**Step 5 — Answer.** Make **20 tables and 60 chairs**, profit **₹3400**. Slack: carpentry $`2(20)+60=100`$ (used fully), finishing $`20+60=80`$ (used fully), demand $`20\le40`$ (**20 tables of unused market**).
 
-**Step 6 — Shadow prices.** Because carpentry and finishing are binding, solve the *dual-style* system for the profit gradient: $2y_1+y_2=50$ and $y_1+y_2=40$ (coefficients of $T$ and $C$; demand is slack so $y_3=0$). Subtract: $y_1=10$, then $y_2=30$. Check: $100(10)+80(30)=1000+2400=3400=z^*$ ✓.
-*Interpretation:* one extra carpentry-hour is worth ₹10; one extra finishing-hour ₹30. Test: finishing 81 ⇒ solve $2T+C=100$, $T+C=81$ ⇒ $T=19,\ C=62$, $z=950+2480=3430=3400+30$ ✓.
+**Step 6 — Shadow prices.** Demand is slack, so $`y_3=0`$. Match the coefficients of $`T`$ and $`C`$ in the two binding constraints:
 
-**Step 7 — Ranging the right-hand sides.** The optimum is the intersection of the carpentry and finishing lines: $T=b_1-b_2$ and $C=2b_2-b_1$. It stays feasible while $T\ge0$, $C\ge0$, $T\le40$:
-* carpentry $b_1$: $b_1\ge b_2=80$; $b_1\le2b_2=160$; $b_1-80\le40\Rightarrow b_1\le120$ ⇒ **$80\le b_1\le120$** (±20 hours); shadow price 10 valid throughout.
-* finishing $b_2$ (with $b_1=100$): $T=100-b_2\ge0\Rightarrow b_2\le100$; $T\le40\Rightarrow b_2\ge60$; $C=2b_2-100\ge0\Rightarrow b_2\ge50$ ⇒ **$60\le b_2\le100$**.
-* demand $b_3$: slack, so it only needs $b_3\ge20$ (the current $T$) ⇒ **$b_3\ge20$**, shadow price 0.
+```math
+\begin{aligned}
+2y_1+y_2&=50\quad(T)\\
+y_1+y_2&=40\quad(C)\\
+\text{subtract: }y_1&=10,\qquad y_2=30
+\end{aligned}
+```
 
-**Step 8 — Ranging the profits.** The vertex $(20,60)$ remains optimal while the iso-profit slope $-c_T/c_C$ lies between the slopes of the two binding lines ($-2$ for carpentry, $-1$ for finishing): $1\le c_T/c_C\le2$. With $c_C=40$: **$40\le c_T\le80$**; with $c_T=50$: **$25\le c_C\le50$**. *(Check at $c_T=40$: $z(20,60)=800+2400=3200=z(0,80)$ — tie, so the optimum moves along the edge.)* See Fig. 3.6.
+Check:
+
+```math
+100(10)+80(30)=1000+2400=3400=z^*\ \checkmark
+```
+
+*Interpretation:* an extra carpentry-hour is worth ₹10, an extra finishing-hour ₹30.
+
+*Test:* finishing 81:
+
+```math
+\begin{aligned}
+2T+C&=100\\
+T+C&=81\\
+\Rightarrow T&=19,\ C=62,\ z=950+2480=3430=3400+30\ \checkmark
+\end{aligned}
+```
+
+**Step 7 — Ranging the right-hand sides.** The optimum is the intersection of the two binding lines:
+
+```math
+T=b_1-b_2,\qquad C=2b_2-b_1
+```
+
+*Carpentry $`b_1`$* (with $`b_2=80`$):
+
+```math
+\begin{aligned}
+T\ge0&\Rightarrow b_1\ge80\\
+C\ge0&\Rightarrow b_1\le160\\
+T\le40&\Rightarrow b_1-80\le40\Rightarrow b_1\le120
+\end{aligned}
+```
+
+```math
+\mathbf{80\le b_1\le120}\quad(\pm20\text{ hours; price 10 valid throughout})
+```
+
+*Finishing $`b_2`$* (with $`b_1=100`$):
+
+```math
+\begin{aligned}
+T=100-b_2\ge0&\Rightarrow b_2\le100\\
+T\le40&\Rightarrow b_2\ge60\\
+C=2b_2-100\ge0&\Rightarrow b_2\ge50
+\end{aligned}
+```
+
+```math
+\mathbf{60\le b_2\le100}
+```
+
+*Demand $`b_3`$:* slack, so it only needs $`b_3\ge20`$ (the current $`T`$), price 0.
+
+**Step 8 — Ranging the profits.** $`(20,60)`$ stays optimal while the iso-profit slope lies between the slopes of the two binding lines ($`-2`$ and $`-1`$):
+
+```math
+1\le\frac{c_T}{c_C}\le2
+```
+
+```math
+c_C=40:\ \ \mathbf{40\le c_T\le80}\qquad c_T=50:\ \ \mathbf{25\le c_C\le50}
+```
+
+*Check at $`c_T=40`$:* $`z(20,60)=800+2400=3200=z(0,80)`$ — a tie, so the optimum moves along the edge (Fig. 3.6).
 
 ![Objective ranging](images/fig03_objective_ranging.png)  
-*Figure 3.6 — The optimal vertex as the profit ratio $c_T/c_C$ varies; (20,60) is optimal across the green band.*
+*Figure 3.6 — Optimal vertex as the profit ratio $`c_T/c_C`$ varies; (20,60) is optimal across the green band.*
 
-> **Check your understanding 3.1** — The firm can buy 10 extra finishing-hours for ₹250. Should it?
-> <details><summary>Answer</summary>
->
-> Value $=30\times10=₹300>₹250$ and $10$ hours is within the range $[60,100]$ (total 90 hours). Net gain $=₹50$. **Yes.** (Check: $b_2=90\Rightarrow T=10,\ C=80,\ z=500+3200=3700=3400+300$ ✓.)
-> </details>
+**Check your understanding 3.1** — The firm can buy 10 extra finishing-hours for ₹250. Should it?
+
+<details><summary>Answer</summary>
+
+Value $`=30\times10=₹300>₹250`$ and $`10`$ hours is within the range $`[60,100]`$ (total 90 hours). Net gain $`=₹50`$. **Yes.** (Check: $`b_2=90\Rightarrow T=10,\ C=80,\ z=500+3200=3700=3400+300`$ ✓.)
+</details>
 
 ---
 
 ### Example 3.2 — A minimisation problem (diet-type) with an unbounded region
 
-**Problem.** Minimise cost $z=3x_1+2x_2$ subject to protein $2x_1+x_2\ge10$, vitamins $x_1+3x_2\ge15$, $x_1,x_2\ge0$.
+**Problem.** Minimise cost $`z=3x_1+2x_2`$ subject to protein $`2x_1+x_2\ge10`$, vitamins $`x_1+3x_2\ge15`$, $`x_1,x_2\ge0`$.
 
-**Step 1 — Intercepts.** $2x_1+x_2=10$: $(5,0)$ and $(0,10)$. $x_1+3x_2=15$: $(15,0)$ and $(0,5)$.
+**Step 1 — Intercepts.** $`2x_1+x_2=10`$: $`(5,0)`$ and $`(0,10)`$. $`x_1+3x_2=15`$: $`(15,0)`$ and $`(0,5)`$.
 
-**Step 2 — Feasible region.** The "$\ge$" sides point away from the origin; the region is the unbounded area above both lines. Its corners:
+**Step 2 — Feasible region.** The "$`\ge`$" sides point away from the origin; the region is the unbounded area above both lines. Its corners:
 
-| Corner | How found | Feasibility | $z$ |
+| Corner | How found | Feasibility | $`z`$ |
 |---|---|---|---|
-| $(0,10)$ | line 1 with $x_1=0$ | line 2: $0+30=30\ge15$ ✓ | $20$ |
-| $(3,4)$ | line 1 ∩ line 2 | multiply line 1 by 3: $6x_1+3x_2=30$; subtract line 2: $5x_1=15\Rightarrow x_1=3$, $x_2=4$ | $9+8=\mathbf{17}$ |
-| $(15,0)$ | line 2 with $x_2=0$ | line 1: $30\ge10$ ✓ | $45$ |
+| $`(0,10)`$ | line 1 with $`x_1=0`$ | line 2: $`0+30=30\ge15`$ ✓ | $`20`$ |
+| $`(3,4)`$ | line 1 ∩ line 2 | multiply line 1 by 3: $`6x_1+3x_2=30`$; subtract line 2: $`5x_1=15\Rightarrow x_1=3`$, $`x_2=4`$ | $`9+8=\mathbf{17}`$ |
+| $`(15,0)`$ | line 2 with $`x_2=0`$ | line 1: $`30\ge10`$ ✓ | $`45`$ |
 
-**Step 3 — Minimum.** For a minimisation we slide the iso-cost line *toward the origin*. Although the region is unbounded, the objective has non-negative coefficients so it cannot decrease indefinitely; the minimum is at the corner with the lowest $z$: **$(3,4)$, $z^*=17$**.
+**Step 3 — Minimum.** Slide the iso-cost line toward the origin.
 
-**Step 4 — Shadow prices (cost per unit of requirement).** Solve $2y_1+y_2=3$, $y_1+3y_2=2$ (coefficients of $x_1,x_2$): $y_2=3-2y_1\Rightarrow y_1+9-6y_1=2\Rightarrow y_1=1.4$, $y_2=0.2$. Check $10(1.4)+15(0.2)=14+3=17$ ✓.
+* The region is unbounded, but all cost coefficients are non-negative, so $`z`$ cannot fall forever.
+* The minimum is at the corner with the lowest $`z`$: $`(3,4)`$, $`z^*=17`$.
 
-**Step 5 — Cost ranging.** The iso-cost slope $-c_1/c_2$ must lie between the constraint slopes $-2$ and $-1/3$ ⇒ $\tfrac13\le c_1/c_2\le2$; with $c_2=2$: $\tfrac23\le c_1\le4$.
+**Step 4 — Shadow prices** (coefficients of $`x_1`$ and $`x_2`$):
+
+```math
+\begin{aligned}
+2y_1+y_2&=3\\
+y_1+3y_2&=2\\
+y_2&=3-2y_1\\
+y_1+3(3-2y_1)&=2\ \Rightarrow\ -5y_1=-7\ \Rightarrow\ y_1=1.4,\quad y_2=0.2
+\end{aligned}
+```
+
+```math
+10(1.4)+15(0.2)=14+3=17\ \checkmark
+```
+
+**Step 5 — Cost ranging.** The iso-cost slope $`-c_1/c_2`$ must lie between $`-2`$ and $`-\tfrac13`$:
+
+```math
+\tfrac13\le\frac{c_1}{c_2}\le2\qquad\Rightarrow\qquad c_2=2:\ \ \tfrac23\le c_1\le4
+```
 
 ---
 
 ### Example 3.3 — Standard form, basic solutions and the extreme-point connection
 
-Convert Example 3.1 to standard form by adding slacks $s_1,s_2,s_3$:
-$$2T+C+s_1=100,\qquad T+C+s_2=80,\qquad T+s_3=40,\qquad T,C,s_1,s_2,s_3\ge0.$$
-Here $n=5$ variables and $m=3$ equations, so at most $\binom53=10$ bases. We set the 2 **non-basic** variables to zero and solve for the 3 basic ones. Every basis is listed:
+Convert Example 3.1 to standard form by adding slacks $`s_1,s_2,s_3`$:
 
-| # | Basic variables | Non-basic (=0) | Solution $(T,C,s_1,s_2,s_3)$ | Feasible? | Point in $(T,C)$ plane | $z$ |
+
+```math
+2T+C+s_1=100,\qquad T+C+s_2=80,\qquad T+s_3=40,\qquad T,C,s_1,s_2,s_3\ge0.
+```
+
+
+Here $`n=5`$ variables and $`m=3`$ equations, so at most $`\binom53=10`$ bases. We set the 2 **non-basic** variables to zero and solve for the 3 basic ones. Every basis is listed:
+
+| # | Basic variables | Non-basic (=0) | Solution $`(T,C,s_1,s_2,s_3)`$ | Feasible? | Point in $`(T,C)`$ plane | $`z`$ |
 |---|---|---|---|---|---|---|
-| 1 | $s_1,s_2,s_3$ | $T,C$ | $(0,0,100,80,40)$ | ✔ | $(0,0)$ | 0 |
-| 2 | $T,s_1,s_2$ | $C,s_3$ | $(40,0,20,40,0)$ | ✔ | $(40,0)$ | 2000 |
-| 3 | $T,C,s_2$ | $s_1,s_3$ | $(40,20,0,20,0)$ | ✔ | $(40,20)$ | 2800 |
-| 4 | $T,C,s_3$ | $s_1,s_2$ | $(20,60,0,0,20)$ | ✔ | $(20,60)$ | **3400** |
-| 5 | $C,s_1,s_3$ | $T,s_2$ | $(0,80,20,0,40)$ | ✔ | $(0,80)$ | 3200 |
-| 6 | $T,C,s_1$ | $s_2,s_3$ | $(40,40,-20,0,0)$ | ✘ ($s_1<0$) | $(40,40)$ | — |
-| 7 | $T,s_1,s_3$ | $C,s_2$ | $(80,0,-60,0,-40)$ | ✘ | $(80,0)$ | — |
-| 8 | $T,s_2,s_3$ | $C,s_1$ | $(50,0,0,30,-10)$ | ✘ ($s_3<0$) | $(50,0)$ | — |
-| 9 | $C,s_2,s_3$ | $T,s_1$ | $(0,100,0,-20,40)$ | ✘ | $(0,100)$ | — |
-| 10 | $C,s_1,s_2$ | $T,s_3$ | *singular* | — | $T=0$ ∥ $T=40$: no intersection | — |
+| 1 | $`s_1,s_2,s_3`$ | $`T,C`$ | $`(0,0,100,80,40)`$ | ✔ | $`(0,0)`$ | 0 |
+| 2 | $`T,s_1,s_2`$ | $`C,s_3`$ | $`(40,0,20,40,0)`$ | ✔ | $`(40,0)`$ | 2000 |
+| 3 | $`T,C,s_2`$ | $`s_1,s_3`$ | $`(40,20,0,20,0)`$ | ✔ | $`(40,20)`$ | 2800 |
+| 4 | $`T,C,s_3`$ | $`s_1,s_2`$ | $`(20,60,0,0,20)`$ | ✔ | $`(20,60)`$ | **3400** |
+| 5 | $`C,s_1,s_3`$ | $`T,s_2`$ | $`(0,80,20,0,40)`$ | ✔ | $`(0,80)`$ | 3200 |
+| 6 | $`T,C,s_1`$ | $`s_2,s_3`$ | $`(40,40,-20,0,0)`$ | ✘ ($`s_1<0`$) | $`(40,40)`$ | — |
+| 7 | $`T,s_1,s_3`$ | $`C,s_2`$ | $`(80,0,-60,0,-40)`$ | ✘ | $`(80,0)`$ | — |
+| 8 | $`T,s_2,s_3`$ | $`C,s_1`$ | $`(50,0,0,30,-10)`$ | ✘ ($`s_3<0`$) | $`(50,0)`$ | — |
+| 9 | $`C,s_2,s_3`$ | $`T,s_1`$ | $`(0,100,0,-20,40)`$ | ✘ | $`(0,100)`$ | — |
+| 10 | $`C,s_1,s_2`$ | $`T,s_3`$ | *singular* | — | $`T=0`$ ∥ $`T=40`$: no intersection | — |
 
 **Reading the table.**
 * **5 feasible basic solutions ↔ 5 extreme points** of Figure 3.3 (Theorem 1). The infeasible ones are intersections of constraint lines that lie *outside* the region.
-* Basis 10 is singular: the columns $C,s_1,s_2$ are linearly dependent ($C=s_1+s_2$ as column vectors $(1,1,0)^\top$), geometrically the two nonbasic constraints $T=0$ and $T=40$ are parallel.
-* The best feasible BFS is #4, as found graphically. Enumeration is correct but hopeless for large problems ($\binom{n}{m}$ explodes) — hence the simplex method.
+* Basis 10 is singular: the columns $`C,s_1,s_2`$ are linearly dependent ($`C=s_1+s_2`$ as column vectors $`(1,1,0)^\top`$), geometrically the two nonbasic constraints $`T=0`$ and $`T=40`$ are parallel.
+* The best feasible BFS is #4, as found graphically. Enumeration is correct but hopeless for large problems ($`\binom{n}{m}`$ explodes) — hence the simplex method.
 
 ---
 
 ### Example 3.4 — Row operations and pivoting: walking along edges
 
-Start from the augmented matrix of Example 3.3 with basis $\{s_1,s_2,s_3\}$ (vertex $(0,0)$):
+Start from the augmented matrix of Example 3.3 with basis $`\{s_1,s_2,s_3\}`$ (vertex $`(0,0)`$):
 
-| Row | $T$ | $C$ | $s_1$ | $s_2$ | $s_3$ | RHS |
+| Row | $`T`$ | $`C`$ | $`s_1`$ | $`s_2`$ | $`s_3`$ | RHS |
 |---|---|---|---|---|---|---|
 | R1 | 2 | 1 | 1 | 0 | 0 | 100 |
 | R2 | 1 | 1 | 0 | 1 | 0 | 80 |
 | R3 | 1 | 0 | 0 | 0 | 1 | 40 |
 
-**Pivot 1 — bring $T$ in.** (Chosen because $T$ has the larger objective coefficient, 50 against 40 for $C$.) Ratio test on column $T$: $100/2=50$, $80/1=80$, $40/1=40$. The minimum is **40 ⇒ row R3 leaves** (so $s_3$ leaves). Pivot element = 1 in R3 (no scaling). Eliminate $T$ elsewhere: R1 ← R1 − 2·R3; R2 ← R2 − R3.
+**Pivot 1 — bring $`T`$ in.** (Chosen because $`T`$ has the larger objective coefficient, 50 against 40 for $`C`$.) Ratio test on column $`T`$: $`100/2=50`$, $`80/1=80`$, $`40/1=40`$. The minimum is **40 ⇒ row R3 leaves** (so $`s_3`$ leaves). Pivot element = 1 in R3 (no scaling). Eliminate $`T`$ elsewhere: R1 ← R1 − 2·R3; R2 ← R2 − R3.
 
-| Row | $T$ | $C$ | $s_1$ | $s_2$ | $s_3$ | RHS |
+| Row | $`T`$ | $`C`$ | $`s_1`$ | $`s_2`$ | $`s_3`$ | RHS |
 |---|---|---|---|---|---|---|
 | R1 | 0 | 1 | 1 | 0 | −2 | 20 |
 | R2 | 0 | 1 | 0 | 1 | −1 | 40 |
 | R3 | 1 | 0 | 0 | 0 | 1 | 40 |
 
-Basic variables $\{s_1,s_2,T\}=(20,40,40)$ ⇒ vertex $(40,0)$, $z=2000$ ✓ (basis #2 of Ex. 3.3).
+Basic variables $`\{s_1,s_2,T\}=(20,40,40)`$ ⇒ vertex $`(40,0)`$, $`z=2000`$ ✓ (basis #2 of Ex. 3.3).
 
-**Pivot 2 — bring $C$ in.** Ratio test on column $C$: R1: $20/1=20$; R2: $40/1=40$; R3: entry 0, ignored. Minimum **20 ⇒ R1 leaves** ($s_1$ leaves). Pivot element = 1. Eliminate: R2 ← R2 − R1.
+**Pivot 2 — bring $`C`$ in.** Ratio test on column $`C`$: R1: $`20/1=20`$; R2: $`40/1=40`$; R3: entry 0, ignored. Minimum **20 ⇒ R1 leaves** ($`s_1`$ leaves). Pivot element = 1. Eliminate: R2 ← R2 − R1.
 
-| Row | $T$ | $C$ | $s_1$ | $s_2$ | $s_3$ | RHS |
+| Row | $`T`$ | $`C`$ | $`s_1`$ | $`s_2`$ | $`s_3`$ | RHS |
 |---|---|---|---|---|---|---|
 | R1 | 0 | 1 | 1 | 0 | −2 | 20 |
 | R2 | 0 | 0 | −1 | 1 | 1 | 20 |
 | R3 | 1 | 0 | 0 | 0 | 1 | 40 |
 
-Basic variables: $C=20$, $s_2=20$, $T=40$ ⇒ vertex $(40,20)$, $z=2800$ ✓ (basis #3).
+Basic variables: $`C=20`$, $`s_2=20`$, $`T=40`$ ⇒ vertex $`(40,20)`$, $`z=2800`$ ✓ (basis #3).
 
-**What comes next (full treatment in Ch 4).** Writing $z$ in terms of the non-basic variables: $C=20-s_1+2s_3$, $T=40-s_3$ ⇒ $z=2800-40s_1+30s_3$. Increasing $s_3$ improves $z$ (+30 per unit); ratio test on column $s_3$ (entries −2, 1, 1): $s_2$-row gives $20/1$, $T$-row gives $40/1$ ⇒ $s_2$ leaves at $s_3=20$ ⇒ $T=20$, $C=60$, $z=2800+30(20)=3400$: the optimum. At that vertex $z=3400-10s_1-30s_2$ (substitute $s_3=20+s_1-s_2$): both coefficients are negative, so no further improvement is possible — and they are exactly the shadow prices 10 and 30 found in Example 3.1.
+**What comes next (full treatment in Ch 4).** Writing $`z`$ in terms of the non-basic variables: $`C=20-s_1+2s_3`$, $`T=40-s_3`$ ⇒ $`z=2800-40s_1+30s_3`$. Increasing $`s_3`$ improves $`z`$ (+30 per unit); ratio test on column $`s_3`$ (entries −2, 1, 1): $`s_2`$-row gives $`20/1`$, $`T`$-row gives $`40/1`$ ⇒ $`s_2`$ leaves at $`s_3=20`$ ⇒ $`T=20`$, $`C=60`$, $`z=2800+30(20)=3400`$: the optimum. At that vertex $`z=3400-10s_1-30s_2`$ (substitute $`s_3=20+s_1-s_2`$): both coefficients are negative, so no further improvement is possible — and they are exactly the shadow prices 10 and 30 found in Example 3.1.
 
-> **Check your understanding 3.4** — In pivot 1, what would happen if we had pivoted on R1 (element 2) instead of R3?
-> <details><summary>Answer</summary>
->
-> Dividing R1 by 2 gives $T=50-\tfrac12C-\tfrac12s_1$; substituting into R3 leaves $s_3=40-50+\dots=-10$ ⇒ **infeasible** basis (#8 in Ex. 3.3, $(50,0)$). The minimum-ratio test is exactly what prevents this.
-> </details>
+**Check your understanding 3.4** — In pivot 1, what would happen if we had pivoted on R1 (element 2) instead of R3?
+
+<details><summary>Answer</summary>
+
+Dividing R1 by 2 gives $`T=50-\tfrac12C-\tfrac12s_1`$; substituting into R3 leaves $`s_3=40-50+\dots=-10`$ ⇒ **infeasible** basis (#8 in Ex. 3.3, $`(50,0)`$). The minimum-ratio test is exactly what prevents this.
+</details>
 
 ---
 
 ### Example 3.5 — Recognising the special cases
 
-**(a) Unbounded.** $\max x_1+x_2$ s.t. $x_1-x_2\le2$, $x\ge0$. The ray $x(t)=(2+t,\ t)$, $t\ge0$ satisfies $x_1-x_2=2\le2$ and gives $z=2+2t\to\infty$ ⇒ **unbounded** (Fig. 3.4a).
+**(a) Unbounded.** $`\max x_1+x_2`$ s.t. $`x_1-x_2\le2`$, $`x\ge0`$. The ray $`x(t)=(2+t,\ t)`$, $`t\ge0`$ satisfies $`x_1-x_2=2\le2`$ and gives $`z=2+2t\to\infty`$ ⇒ **unbounded** (Fig. 3.4a).
 
-**(b) Infeasible.** $x_1+x_2\le4$ and $x_1+x_2\ge6$: no number is both ≤4 and ≥6 ⇒ **infeasible** (Fig. 3.4b). A solver reports status "infeasible".
+**(b) Infeasible.** $`x_1+x_2\le4`$ and $`x_1+x_2\ge6`$: no number is both ≤4 and ≥6 ⇒ **infeasible** (Fig. 3.4b). A solver reports status "infeasible".
 
-**(c) Alternate optima.** In Example 3.1 change the objective to $z=2T+C$ (parallel to the carpentry line, gradient $(2,1)$). Then $z(20,60)=40+60=100$ and $z(40,20)=80+20=100$; every point on the segment between them has $z=100$ ⇒ **infinitely many optimal solutions**, e.g. the midpoint $(30,40)$: $60+40=100$ ✓ (Fig. 3.4c).
+**(c) Alternate optima.** In Example 3.1 change the objective to $`z=2T+C`$ (parallel to the carpentry line, gradient $`(2,1)`$). Then $`z(20,60)=40+60=100`$ and $`z(40,20)=80+20=100`$; every point on the segment between them has $`z=100`$ ⇒ **infinitely many optimal solutions**, e.g. the midpoint $`(30,40)`$: $`60+40=100`$ ✓ (Fig. 3.4c).
 
-**(d) Redundant constraint.** Add $T+2C\le300$ to Example 3.1. The most it can ever be at a corner is $(0,80)\mapsto160\le300$, so it never cuts the region ⇒ **redundant** (Fig. 3.4d).
+**(d) Redundant constraint.** Add $`T+2C\le300`$ to Example 3.1. The most it can ever be at a corner is $`(0,80)\mapsto160\le300`$, so it never cuts the region ⇒ **redundant** (Fig. 3.4d).
 
-**(e) Degeneracy.** Add $4T+C\le140$. At $(20,60)$: $80+60=140$ — it also passes through the optimum, so **three lines meet at one vertex**. In standard form there are $n=6$, $m=4$; the BFS has $T=20$, $C=60$, $s_3=20$ and **$s_1=s_2=s_4=0$**. A basis needs 4 variables, so one zero-valued slack must be basic; there are **3 bases** for the same vertex (verified by enumeration in `code/ch03_research_experiment.py`).
+**(e) Degeneracy.** Add $`4T+C\le140`$. At $`(20,60)`$: $`80+60=140`$ — it also passes through the optimum, so **three lines meet at one vertex**. In standard form there are $`n=6`$, $`m=4`$; the BFS has $`T=20`$, $`C=60`$, $`s_3=20`$ and **$`s_1=s_2=s_4=0`$**. A basis needs 4 variables, so one zero-valued slack must be basic; there are **3 bases** for the same vertex (verified by enumeration in `code/ch03_research_experiment.py`).
 
 ---
 
@@ -397,110 +527,390 @@ sol$solution; sol$objval; sol$duals; sol$sens.coef.from; sol$sens.coef.to
 
 ## 9. Practice problems
 
-**Level A — classroom**
+> Each problem is followed immediately by its complete solution — try it first, then open **Show solution**.
 
-**P3.1** Solve graphically: $\max 3x+2y$ s.t. $x+y\le4$, $x+3y\le6$, $x\le2$, $x,y\ge0$. Which constraint is redundant? Give slacks and shadow prices.
+### Level A — classroom
 
-**P3.2** Solve graphically: $\min 5x+4y$ s.t. $3x+y\ge9$, $x+2y\ge8$, $x+y\ge4$, $x,y\ge0$. Identify the redundant constraint and the shadow prices.
+#### P3.1 — Graphical maximisation with a redundant constraint
 
-**P3.3** Convert to standard form (using $\min$ and non-negative variables) and state the maximum number of basic solutions:
-$\max\ 2x_1-3x_2+x_3$ s.t. $x_1+x_2-x_3\le8$, $x_1-2x_2\ge3$, $x_1+x_3=5$, $x_1\ge0$, $x_2$ free, $x_3\ge0$.
+Solve graphically: $`\max 3x+2y`$ s.t. $`x+y\le4`$, $`x+3y\le6`$, $`x\le2`$, $`x,y\ge0`$.
+Which constraint is redundant? Give slacks and shadow prices.
 
-**P3.4** For $\max2x_1+3x_2$ s.t. $x_1+x_2\le6$, $x_1+3x_2\le12$, $2x_1+x_2\le10$, $x\ge0$: add slacks, list **all** basic solutions, mark feasible ones, and identify the optimum and the corresponding vertices.
+<details><summary><b>Show solution</b></summary>
 
-**P3.5** Identify each (no computation beyond a sketch): (a) $\max x_1+2x_2$ s.t. $x_1+x_2\ge2$; (b) $\min x_1+x_2$ s.t. $x_1+x_2\ge5$, $x_1+x_2\le3$; (c) $\max x_1+x_2$ s.t. $x_1+x_2\le4$, $x_1\le3$. All variables $\ge0$.
+**Step 1 — Corner points**
 
-**Level B — examination**
+| corner | how found | feasible? | $`Z=3x+2y`$ |
+|---|---|---|---|
+| $`(0,0)`$ | axes | ✔ | 0 |
+| $`(2,0)`$ | $`x=2`$, $`y=0`$ | ✔ | 6 |
+| $`(2,\tfrac43)`$ | $`x=2`$ meets $`x+3y=6`$: $`y=\tfrac43`$ | ✔ | $`6+\tfrac83=\tfrac{26}{3}`$ |
+| $`(0,2)`$ | $`x+3y=6`$, $`x=0`$ | ✔ | 4 |
 
-**P3.6** A firm maximises $28x+20y$ s.t. machine $2x+y\le16$, labour $x+2y\le14$, market $x\le7$. Find (i) the optimum, (ii) slacks, (iii) shadow prices, (iv) the range of $c_x$ over which the optimal vertex is unchanged, (v) the allowable range of each right-hand side.
+**Step 2 — Redundant constraint.** The lines $`x+y=4`$ and $`x+3y=6`$ meet at
 
-**Level C — research**
+```math
+\begin{aligned}
+(x+3y)-(x+y)&=6-4\ \Rightarrow\ 2y=2\ \Rightarrow\ y=1,\ \ x=3
+\end{aligned}
+```
 
-**P3.7** Prove that the set of optimal solutions of an LP is a convex set (a face of the feasible polyhedron), and deduce that an LP with two distinct optimal solutions has infinitely many.
+The point $`(3,1)`$ has $`x=3>2`$, so it is outside the region: $`x+y\le4`$ never cuts the feasible set. At the optimum $`x+y=2+\tfrac43=3.33<4`$. **Redundant.**
 
-**P3.8** *(Computational experiment)* Estimate how the number of simplex iterations grows with problem size for random dense LPs, and test a Klee–Minty cube. Report your design, results and a conclusion about worst-case versus typical behaviour. (Script: `code/ch03_research_experiment.py`.)
+**Step 3 — Optimum:** $`(x,y)=(2,\tfrac43)`$, $`Z^*=\tfrac{26}{3}=8.67`$.
 
----
+**Step 4 — Slacks**
 
-## 10. Complete solutions
+```math
+\begin{aligned}
+x+y\le4:&\quad 4-3.33=0.667\\
+x+3y\le6:&\quad 0\\
+x\le2:&\quad 0
+\end{aligned}
+```
 
-<details><summary><b>P3.1 – solution</b></summary>
+**Step 5 — Shadow prices.** Only the two binding constraints can have positive prices. Match the coefficients of $`x`$ and $`y`$:
 
-Lines: $x+y=4$, $x+3y=6$, $x=2$. Corners: $(0,0)$; $(2,0)$; $x=2$ meets $x+3y=6$ at $y=4/3$: $(2,\tfrac43)$; $x+3y=6$ meets the $y$-axis at $(0,2)$. The line $x+y=4$ meets $x+3y=6$ at $(3,1)$, which has $x=3>2$ — outside — so $x+y\le4$ never cuts the region: **redundant** (at $(2,\tfrac43)$, $x+y=3.33<4$).
-Values: $z(0,0)=0$; $z(2,0)=6$; $z(2,\tfrac43)=6+\tfrac83=\tfrac{26}{3}=8.67$; $z(0,2)=4$.
-**Optimum $(2,\tfrac43)$, $z^*=26/3$.** Slacks: $x+y\le4$: $4-3.33=0.667$; others 0. Shadow prices: write $z=3x+2y$ on the binding lines $x=2$, $x+3y=6$: dual system $y_2+y_3=3$ (coefficient of $x$), $3y_2=2$ (coefficient of $y$) ⇒ $y_2=\tfrac23$, $y_3=\tfrac73$, $y_1=0$. Check: $b^\top y=6(\tfrac23)+2(\tfrac73)=4+4.667=8.667=z^*$ ✓.
+```math
+\begin{aligned}
+y_2+y_3&=3\quad(\text{coefficient of }x)\\
+3y_2&=2\quad(\text{coefficient of }y)\\
+\Rightarrow\ y_2&=\tfrac23,\quad y_3=3-\tfrac23=\tfrac73,\quad y_1=0
+\end{aligned}
+```
+
+**Step 6 — Check by duality**
+
+```math
+b^\top y=6\left(\tfrac23\right)+2\left(\tfrac73\right)=4+4.667=8.667=Z^*\ \checkmark
+```
+
+![P3.1](images/fig_p3_1.png)
+
 </details>
 
-<details><summary><b>P3.2 – solution</b></summary>
+#### P3.2 — Graphical minimisation
 
-Corners of the unbounded region: $(0,9)$ [$3x+y=9$ at $x=0$]; $(2,3)$ [$3x+y=9$ ∩ $x+2y=8$: from first $y=9-3x$; $x+18-6x=8\Rightarrow x=2$, $y=3$]; $(8,0)$ [$x+2y=8$ at $y=0$]. Costs: $36$, $22$, $40$ ⇒ **minimum $(2,3)$, $z^*=22$**. The constraint $x+y\ge4$ is redundant ($2+3=5\ge4$, and all other corners satisfy it too). Shadow prices from $3y_1+y_2=5$, $y_1+2y_2=4$: $y_1=1.2$, $y_2=1.4$ (check $9(1.2)+8(1.4)=10.8+11.2=22$ ✓), $y_3=0$.
+Solve graphically: $`\min 5x+4y`$ s.t. $`3x+y\ge9`$, $`x+2y\ge8`$, $`x+y\ge4`$, $`x,y\ge0`$.
+Identify the redundant constraint and the shadow prices.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Corner points of the (unbounded) region**
+
+```math
+\begin{aligned}
+3x+y=9,\ x=0&\ \Rightarrow\ (0,9)\\
+x+2y=8,\ y=0&\ \Rightarrow\ (8,0)\\
+3x+y=9\ \text{and}\ x+2y=8:&\ \ y=9-3x\\
+&\ \ x+2(9-3x)=8\ \Rightarrow\ -5x=-10\ \Rightarrow\ x=2,\ y=3
+\end{aligned}
+```
+
+**Step 2 — Costs**
+
+| corner | $`Z=5x+4y`$ |
+|---|---|
+| $`(0,9)`$ | 36 |
+| $`(2,3)`$ | $`10+12=\mathbf{22}`$ |
+| $`(8,0)`$ | 40 |
+
+**Step 3 — Minimum:** $`(2,3)`$, $`Z^*=22`$.
+
+**Step 4 — Redundant constraint.** $`x+y\ge4`$: at $`(2,3)`$ the value is $`5\ge4`$, and at $`(0,9)`$ and $`(8,0)`$ it is $`9`$ and $`8`$. The constraint never binds. **Redundant**, shadow price $`y_3=0`$.
+
+**Step 5 — Shadow prices**
+
+```math
+\begin{aligned}
+3y_1+y_2&=5\quad(\text{coefficient of }x)\\
+y_1+2y_2&=4\quad(\text{coefficient of }y)\\
+\Rightarrow\ y_1&=1.2,\quad y_2=1.4
+\end{aligned}
+```
+
+**Step 6 — Check**
+
+```math
+9(1.2)+8(1.4)=10.8+11.2=22=Z^*\ \checkmark
+```
+
+![P3.2](images/fig_p3_2.png)
+
 </details>
 
-<details><summary><b>P3.3 – standard form</b></summary>
+#### P3.3 — Convert to standard form
 
-Let $x_2=x_2^+-x_2^-$. Objective: $\max2x_1-3x_2+x_3\to\min\ -2x_1+3x_2^+-3x_2^--x_3$.
-Constraints: (1) $x_1+x_2^+-x_2^--x_3+s_1=8$; (2) $x_1-2x_2^++2x_2^--s_2=3$ (surplus $s_2$); (3) $x_1+x_3=5$. All of $x_1,x_2^+,x_2^-,x_3,s_1,s_2\ge0$ and RHS $8,3,5\ge0$ ✓.
-Variables $n=6$, equations $m=3$ ⇒ at most $\binom63=20$ basic solutions. (Fewer in practice: $x_2^+$ and $x_2^-$ are never both positive in a BFS, since their columns are negatives of each other and so cannot both be basic.)
+Convert to a minimisation in standard form and state the maximum number of basic solutions:
+
+```math
+\max\ 2x_1-3x_2+x_3\ \ \text{s.t.}\ \ x_1+x_2-x_3\le8,\ \ x_1-2x_2\ge3,\ \ x_1+x_3=5,\ \ x_1\ge0,\ x_2\ \text{free},\ x_3\ge0
+```
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Free variable**
+
+```math
+x_2=x_2^+-x_2^-,\qquad x_2^+,x_2^-\ge0
+```
+
+**Step 2 — Objective** (maximise → minimise the negative)
+
+```math
+\min\ -2x_1+3x_2^+-3x_2^--x_3
+```
+
+**Step 3 — Constraints**
+
+```math
+\begin{aligned}
+x_1+x_2^+-x_2^--x_3+s_1&=8\quad(\text{slack }s_1)\\
+x_1-2x_2^++2x_2^--s_2&=3\quad(\text{surplus }s_2)\\
+x_1+x_3&=5
+\end{aligned}
+```
+
+All variables $`x_1,x_2^+,x_2^-,x_3,s_1,s_2\ge0`$; right-hand sides $`8,3,5\ge0`$ ✔.
+
+**Step 4 — Count**
+
+```math
+n=6,\quad m=3\ \Rightarrow\ \binom{6}{3}=20\ \text{basic solutions at most}
+```
+
+(In practice fewer: columns of $`x_2^+`$ and $`x_2^-`$ are negatives of each other, so both can never be basic.)
+
 </details>
 
-<details><summary><b>P3.4 – solution</b></summary>
+#### P3.4 — All basic solutions
 
-Standard form: $x_1+x_2+s_1=6$; $x_1+3x_2+s_2=12$; $2x_1+x_2+s_3=10$. $\binom53=10$ bases, none singular:
+For $`\max 2x_1+3x_2`$ s.t. $`x_1+x_2\le6`$, $`x_1+3x_2\le12`$, $`2x_1+x_2\le10`$, $`x\ge0`$:
+add slacks, list **all** basic solutions, mark the feasible ones and find the optimum.
 
-| Basic | Solution $(x_1,x_2,s_1,s_2,s_3)$ | Feasible | Point | $z$ |
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Standard form**
+
+```math
+\begin{aligned}
+x_1+x_2+s_1&=6\\
+x_1+3x_2+s_2&=12\\
+2x_1+x_2+s_3&=10
+\end{aligned}
+```
+
+$`n=5`$, $`m=3`$, so $`\binom53=10`$ bases; none is singular.
+
+**Step 2 — Enumerate**
+
+| basic variables | solution $`(x_1,x_2,s_1,s_2,s_3)`$ | feasible | point | $`Z`$ |
 |---|---|---|---|---|
-| $s_1,s_2,s_3$ | $(0,0,6,12,10)$ | ✔ | $(0,0)$ | 0 |
-| $x_1,s_1,s_2$ | $(5,0,1,7,0)$ | ✔ | $(5,0)$ | 10 |
-| $x_1,x_2,s_2$ | $(4,2,0,2,0)$ | ✔ | $(4,2)$ | 14 |
-| $x_1,x_2,s_3$ | $(3,3,0,0,1)$ | ✔ | $(3,3)$ | **15** |
-| $x_2,s_1,s_3$ | $(0,4,2,0,6)$ | ✔ | $(0,4)$ | 12 |
-| $x_1,x_2,s_1$ | $(3.6,2.8,-0.4,0,0)$ | ✘ | | |
-| $x_1,s_1,s_3$ | $(12,0,-6,0,-14)$ | ✘ | | |
-| $x_1,s_2,s_3$ | $(6,0,0,6,-2)$ | ✘ | | |
-| $x_2,s_1,s_2$ | $(0,10,-4,-18,0)$ | ✘ | | |
-| $x_2,s_2,s_3$ | $(0,6,0,-6,4)$ | ✘ | | |
+| $`s_1,s_2,s_3`$ | $`(0,0,6,12,10)`$ | ✔ | $`(0,0)`$ | 0 |
+| $`x_1,s_1,s_2`$ | $`(5,0,1,7,0)`$ | ✔ | $`(5,0)`$ | 10 |
+| $`x_1,x_2,s_2`$ | $`(4,2,0,2,0)`$ | ✔ | $`(4,2)`$ | 14 |
+| $`x_1,x_2,s_3`$ | $`(3,3,0,0,1)`$ | ✔ | $`(3,3)`$ | **15** |
+| $`x_2,s_1,s_3`$ | $`(0,4,2,0,6)`$ | ✔ | $`(0,4)`$ | 12 |
+| $`x_1,x_2,s_1`$ | $`(3.6,2.8,-0.4,0,0)`$ | ✘ | | |
+| $`x_1,s_1,s_3`$ | $`(12,0,-6,0,-14)`$ | ✘ | | |
+| $`x_1,s_2,s_3`$ | $`(6,0,0,6,-2)`$ | ✘ | | |
+| $`x_2,s_1,s_2`$ | $`(0,10,-4,-18,0)`$ | ✘ | | |
+| $`x_2,s_2,s_3`$ | $`(0,6,0,-6,4)`$ | ✘ | | |
 
-Five feasible BFS ↔ five vertices; **optimum $(3,3)$, $z^*=15$** (constraints 1 and 2 *tight*: $3+3=6$, $3+9=12$; the third has slack $s_3=1$). Shadow prices: $y_1+y_2=2$, $y_1+3y_2=3$ ⇒ $y_2=0.5$, $y_1=1.5$; check $6(1.5)+12(0.5)=15$ ✓.
+**Step 3 — Reading the table**
+
+* 5 feasible basic solutions ↔ 5 vertices of the polygon.
+* Optimum: $`(3,3)`$ with $`Z^*=15`$.
+* At $`(3,3)`$ constraints 1 and 2 are tight ($`3+3=6`$, $`3+9=12`$); the third has slack $`s_3=1`$.
+
+**Step 4 — Shadow prices**
+
+```math
+\begin{aligned}
+y_1+y_2&=2\\
+y_1+3y_2&=3\\
+\Rightarrow\ y_2&=0.5,\quad y_1=1.5
+\end{aligned}
+```
+
+```math
+6(1.5)+12(0.5)=9+6=15\ \checkmark
+```
+
+![P3.4](images/fig_p3_4.png)
+
 </details>
 
-<details><summary><b>P3.5 – solution</b></summary>
+#### P3.5 — Recognise the outcome
 
-(a) **Unbounded**: along $(t,0)$ or $(0,t)$ the constraint holds for large $t$ and $z\to\infty$. (b) **Infeasible**: the sum cannot be both $\ge5$ and $\le3$. (c) **Alternate optima**: objective gradient $(1,1)$ is parallel to $x_1+x_2=4$; every point on the segment from $(0,4)$ to $(3,1)$ gives $z=4$.
+All variables $`\ge0`$. Identify: (a) $`\max x_1+2x_2`$ s.t. $`x_1+x_2\ge2`$; (b) $`\min x_1+x_2`$ s.t. $`x_1+x_2\ge5`$, $`x_1+x_2\le3`$; (c) $`\max x_1+x_2`$ s.t. $`x_1+x_2\le4`$, $`x_1\le3`$.
+
+<details><summary><b>Show solution</b></summary>
+
+| part | verdict | reason |
+|---|---|---|
+| (a) | **Unbounded** | along $`(0,t)`$: constraint holds for $`t\ge2`$ and $`Z=2t\to\infty`$ |
+| (b) | **Infeasible** | a sum cannot be both $`\ge5`$ and $`\le3`$ |
+| (c) | **Alternate optima** | gradient $`(1,1)`$ is parallel to $`x_1+x_2=4`$; every point of the segment $`(0,4)`$–$`(3,1)`$ gives $`Z=4`$ |
+
+![P3.5](images/fig_p3_5.png)
+
 </details>
 
-<details><summary><b>P3.6 – solution</b></summary>
+### Level B — examination
 
-Corners: $(0,0)$; $(7,0)$ → $196$; $x=7$ with machine $2x+y=16$: $y=2$ → $(7,2)$, check labour $7+4=11\le14$ ✓ → $196+40=236$; machine ∩ labour: $2x+y=16$, $x+2y=14$ ⇒ $x=6,y=4$ → $168+80=\mathbf{248}$ (market $6\le7$ ✓); $(0,7)$ → $140$.
-**(i) Optimum $(6,4)$, $z^*=248$.** **(ii)** Slack: machine 0, labour 0, market $7-6=1$.
-**(iii)** Shadow prices: $2y_1+y_2=28$, $y_1+2y_2=20$ ⇒ $y_1=12$, $y_2=4$, $y_3=0$; check $16(12)+14(4)=192+56=248$ ✓.
-**(iv)** Iso-profit slope $-c_x/20$ must lie between $-2$ (machine) and $-\tfrac12$ (labour): $\tfrac12\le c_x/20\le2\Rightarrow\mathbf{10\le c_x\le40}$.
-**(v)** Vertex $x=(2b_1-14)/3$, $y=(28-b_1)/3$ with $b_2=14$: need $x\ge0\Rightarrow b_1\ge7$; $x\le7\Rightarrow b_1\le17.5$; $y\ge0\Rightarrow b_1\le28$ ⇒ **$7\le b_1\le17.5$**. For $b_2$ with $b_1=16$: $x=(32-b_2)/3\le7\Rightarrow b_2\ge11$; $y=(2b_2-16)/3\ge0\Rightarrow b_2\ge8$; $x\ge0\Rightarrow b_2\le32$ ⇒ **$11\le b_2\le32$**. Market: slack 1 ⇒ **$b_3\ge6$** (any larger value leaves the optimum unchanged). *(All ranges confirmed numerically by re-solving.)*
+#### P3.6 — Complete post-optimal analysis
+
+A firm maximises $`28x+20y`$ subject to machine $`2x+y\le16`$, labour $`x+2y\le14`$, market $`x\le7`$.
+Find (i) the optimum, (ii) slacks, (iii) shadow prices, (iv) the range of $`c_x`$, (v) the range of each right-hand side.
+
+<details><summary><b>Show solution</b></summary>
+
+**(i) Corner points**
+
+| corner | how | $`Z=28x+20y`$ |
+|---|---|---|
+| $`(0,0)`$ | origin | 0 |
+| $`(7,0)`$ | $`x=7`$, $`y=0`$ | 196 |
+| $`(7,2)`$ | $`x=7`$ in machine: $`y=16-14=2`$; labour $`7+4=11\le14`$ ✔ | $`196+40=236`$ |
+| $`(6,4)`$ | machine ∩ labour (below) | $`168+80=\mathbf{248}`$ |
+| $`(0,7)`$ | labour, $`x=0`$ | 140 |
+
+```math
+\begin{aligned}
+2x+y&=16\\
+x+2y&=14\\
+\text{from first: }y&=16-2x\\
+x+2(16-2x)&=14\ \Rightarrow\ -3x=-18\ \Rightarrow\ x=6,\ y=4
+\end{aligned}
+```
+
+**Optimum:** $`(6,4)`$, $`Z^*=248`$ (market: $`6\le7`$ ✔).
+
+**(ii) Slacks:** machine 0, labour 0, market $`7-6=1`$.
+
+**(iii) Shadow prices**
+
+```math
+\begin{aligned}
+2y_1+y_2&=28\\
+y_1+2y_2&=20\\
+\Rightarrow\ y_1&=12,\quad y_2=4,\quad y_3=0
+\end{aligned}
+```
+
+```math
+16(12)+14(4)=192+56=248\ \checkmark
+```
+
+**(iv) Cost ranging.** The iso-profit slope $`-c_x/20`$ must lie between the machine slope $`-2`$ and the labour slope $`-\tfrac12`$:
+
+```math
+\tfrac12\le\frac{c_x}{20}\le2\ \Rightarrow\ \mathbf{10\le c_x\le40}
+```
+
+**(v) Right-hand-side ranging.** The vertex is $`x=\dfrac{2b_1-14}{3}`$, $`y=\dfrac{28-b_1}{3}`$ (with $`b_2=14`$).
+
+```math
+\begin{aligned}
+x\ge0&\Rightarrow b_1\ge7\\
+x\le7&\Rightarrow 2b_1-14\le21\Rightarrow b_1\le17.5\\
+y\ge0&\Rightarrow b_1\le28
+\end{aligned}
+```
+
+```math
+\mathbf{7\le b_1\le17.5}
+```
+
+With $`b_1=16`$: $`x=\dfrac{32-b_2}{3}`$, $`y=\dfrac{2b_2-16}{3}`$.
+
+```math
+\begin{aligned}
+x\le7&\Rightarrow b_2\ge11\\
+y\ge0&\Rightarrow b_2\ge8\\
+x\ge0&\Rightarrow b_2\le32
+\end{aligned}
+```
+
+```math
+\mathbf{11\le b_2\le32},\qquad \mathbf{b_3\ge6}\ \ (\text{slack }1,\ \text{price }0)
+```
+
+All ranges were confirmed by re-solving numerically.
+
+![P3.6](images/fig_p3_6.png)
+
 </details>
 
-<details><summary><b>P3.7 – proof</b></summary>
+### Level C — research
 
-Let $z^*$ be the optimal value and $x^1,x^2$ two optimal solutions, $x^\lambda=\lambda x^1+(1-\lambda)x^2$. Feasibility: $P$ is convex, so $x^\lambda\in P$. Objective: $c^\top x^\lambda=\lambda c^\top x^1+(1-\lambda)c^\top x^2=\lambda z^*+(1-\lambda)z^*=z^*$. So $x^\lambda$ is optimal for every $\lambda\in[0,1]$ — a whole segment. Hence the set of optimal solutions is convex, and if it contains two distinct points it contains infinitely many. (It is the face $P\cap\{c^\top x=z^*\}$.)
+#### P3.7 — The optimal set is convex
+
+Prove that the set of optimal solutions of an LP is convex, and deduce that two distinct optimal solutions imply infinitely many.
+
+<details><summary><b>Show solution (proof, line by line)</b></summary>
+
+**Given.** $`x^1,x^2`$ optimal, $`z^*`$ the optimal value, $`x^\lambda=\lambda x^1+(1-\lambda)x^2`$, $`\lambda\in[0,1]`$.
+
+**Line 1 — feasibility.** The feasible region $`P`$ is convex, so $`x^\lambda\in P`$.
+
+**Line 2 — objective value**
+
+```math
+\begin{aligned}
+c^\top x^\lambda&=\lambda\,c^\top x^1+(1-\lambda)\,c^\top x^2\\
+&=\lambda z^*+(1-\lambda)z^*\\
+&=z^*
+\end{aligned}
+```
+
+**Line 3 — conclusion.** $`x^\lambda`$ is feasible with value $`z^*`$, so it is optimal for every $`\lambda\in[0,1]`$.
+
+**Line 4 — deduce.** The optimal set contains the whole segment between $`x^1`$ and $`x^2`$ — infinitely many points. It equals the face $`P\cap\{c^\top x=z^*\}`$. ∎
+
+![P3.7](images/fig_p3_7.png)
+
 </details>
 
-<details><summary><b>P3.8 – experiment (measured results)</b></summary>
+#### P3.8 — Computational experiment
 
-*Design.* 20 random instances per size ($A,c\sim U(0,1)$, $b=\mathbf 1$, so the origin is feasible and the LP bounded), solved with HiGHS dual simplex, presolve disabled; record `nit`. Klee–Minty cubes with $n=3,5,8,10$.
-*Results (seed 42, one machine; times are machine-dependent):*
+Estimate how simplex iterations grow with size for random dense LPs, and test a Klee–Minty cube.
+Script: `code/ch03_research_experiment.py`.
 
-| $m=n$ | mean iterations | mean time (ms) |
+<details><summary><b>Show solution (design, measured results, conclusion)</b></summary>
+
+**Design**
+
+* 20 random instances per size; $`A,c\sim U(0,1)`$, $`b=\mathbf 1`$ (origin feasible, LP bounded).
+* HiGHS dual simplex, presolve off; record the iteration count.
+* Klee–Minty cubes for $`n=3,5,8,10`$.
+
+**Results** (seed 42; times are machine-dependent)
+
+| $`m=n`$ | mean iterations | mean time (ms) |
 |---|---|---|
 | 10 | 7.8 | 1.33 |
 | 20 | 15.1 | 1.46 |
 | 40 | 27.1 | 1.68 |
 | 80 | 48.4 | 2.83 |
 
-Iterations grow roughly **linearly** with $m$ (≈0.6 m), nowhere near exponential. Klee–Minty ($2^n-1$ pivots for Dantzig's original rule — [Klee & Minty 1972](https://en.wikipedia.org/wiki/Klee%E2%80%93Minty_cube)) was solved in **1, 1, 4 and 4 iterations** for $n=3,5,8,10$ with the correct optimum $5^n$.
-*Conclusion.* Exponential **worst cases** exist for specific pivoting rules, but typical behaviour of a modern implementation is polynomial-like; the contrast is explained by [smoothed analysis (Spielman & Teng 2004)](https://doi.org/10.1145/990308.990310). *Caveat:* random dense LPs are not representative of structured industrial LPs — a proper study would add benchmark sets such as [Netlib](https://www.netlib.org/lp/data/) and repeat with several solver settings.
+Klee–Minty solved in **1, 1, 4, 4** iterations for $`n=3,5,8,10`$ (optimum $`5^n`$ found each time).
+
+**Conclusion**
+
+* Iterations grow roughly linearly, about $`0.6\,m`$.
+* The $`2^n-1`$ worst case is for specific pivot rules ([Klee–Minty cube](https://en.wikipedia.org/wiki/Klee%E2%80%93Minty_cube)), not for modern implementations.
+* A theoretical explanation: [smoothed analysis, Spielman & Teng 2004](https://doi.org/10.1145/990308.990310).
+* **Caveat:** random dense LPs are not industrial LPs — add [Netlib](https://www.netlib.org/lp/data/) instances for a real study.
+
+![P3.8](images/fig_p3_8.png)
+
 </details>
 
 ---
 
-## 11. References
+## 10. References
 
 1. Bazaraa, M. S., Jarvis, J. J., & Sherali, H. D. (2010). *Linear Programming and Network Flows* (4th ed.). Wiley. [[search catalogue]](https://openlibrary.org/search?q=Bazaraa+Jarvis+Sherali+Linear+Programming+and+Network+Flows)
 2. Bertsimas, D., & Tsitsiklis, J. N. (1997). *Introduction to Linear Optimization.* Athena Scientific. [[search catalogue]](https://openlibrary.org/search?q=Bertsimas+Tsitsiklis+Introduction+to+Linear+Optimization)

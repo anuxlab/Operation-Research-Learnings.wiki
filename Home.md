@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 1 status:** Chapters **1–3** are complete (15 generated figures, 13 worked examples, 21 practice problems with complete solutions). Chapters 4–19 are scaffolded with their scope; they will be filled in over the next iterations.
+> **Draft 2 status:** Chapters **1–4** are complete (41 figures, 21 worked examples, 29 practice problems — every solution sits directly under its problem). Chapters 5–19 are scaffolded with their scope and will be filled in over the next drafts.
 
 ## How to use this wiki
 
@@ -25,7 +25,7 @@ flowchart LR
 | 1 | [Foundations of Operations Research](Ch01-Foundations-of-OR) | ✅ written |
 | 2 | [Mathematical Modelling](Ch02-Mathematical-Modelling) | ✅ written |
 | 3 | [Linear Programming: Formulation, Geometry, Graphical Method](Ch03-Linear-Programming) | ✅ written |
-| 4 | [Simplex Method, Duality and Sensitivity Analysis](Ch04-Simplex-Duality-Sensitivity) | 🚧 planned |
+| 4 | [Simplex Method, Duality and Sensitivity Analysis](Ch04-Simplex-Duality-Sensitivity) | ✅ written |
 | 5 | [Transportation and Assignment Problems](Ch05-Transportation-Assignment) | 🚧 planned |
 | 6 | [Network Optimisation](Ch06-Network-Optimisation) | 🚧 planned |
 | 7 | [Integer and Mixed-Integer Programming](Ch07-Integer-Programming) | 🚧 planned |
@@ -66,10 +66,10 @@ flowchart TD
 
 ## Conventions
 
-* **Maths:** GitHub-rendered LaTeX, inline `$x$`, display `$$…$$`.
+* **Maths:** GitHub-rendered LaTeX, inline math in single dollar signs, display math in math-fenced code blocks.
 * **Figures:** PNGs in `images/`, each produced by `code/generate_figures.py`; captions say which function made them.
 * **Citations:** inline links go straight to the DOI, publisher or documentation page; every chapter ends with a reference list. Books link to an [Open Library](https://openlibrary.org/) search so you can find an edition or library copy.
-* **Answers** are hidden in `<details>` blocks — try before you peek.
+* **Practice problems:** each solution is hidden in a `<details>` block directly under its problem, written one step per line with a plot where the problem is graphical.
 * **Code honesty:** Python listings were executed and their output is shown. R listings are labelled *template* when they were not executed.
 
 ## Get started

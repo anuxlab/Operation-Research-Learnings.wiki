@@ -6,8 +6,8 @@ How each unit of the course outline is covered. ✅ = written in draft 1.
 |---|---|---|
 | 1 | Origin & definitions of OR; interdisciplinary & systems approach; stages of an OR project; formulation; developing a model; testing adequacy; deriving, evaluating and implementing solutions; basic optimisation tools | ✅ [Ch 1](Ch01-Foundations-of-OR), ✅ [Ch 2](Ch02-Mathematical-Modelling) |
 | 2 | LP examples and modelling; matrix notation; standard & canonical forms; row operations & pivoting; convex & polyhedral sets; extreme points and BFS; graphical method; existence of optimal BFS | ✅ [Ch 2](Ch02-Mathematical-Modelling), ✅ [Ch 3](Ch03-Linear-Programming) |
-| 2 | Simplex method; two-phase and Big-M; degeneracy and its resolution; revised simplex | 🚧 [Ch 4](Ch04-Simplex-Duality-Sensitivity) |
-| 3 | Duality formulations, fundamental theorems & proofs, complementary slackness, dual simplex, sensitivity analysis | 🚧 [Ch 4](Ch04-Simplex-Duality-Sensitivity) (first previews in ✅ [Ch 2](Ch02-Mathematical-Modelling) and ✅ [Ch 3](Ch03-Linear-Programming)) |
+| 2 | Simplex method; two-phase and Big-M; degeneracy and its resolution; revised simplex | ✅ [Ch 4](Ch04-Simplex-Duality-Sensitivity) |
+| 3 | Duality formulations, fundamental theorems & proofs, complementary slackness, dual simplex, sensitivity analysis | ✅ [Ch 4](Ch04-Simplex-Duality-Sensitivity) (first previews in [Ch 2](Ch02-Mathematical-Modelling) and [Ch 3](Ch03-Linear-Programming)) |
 | 4 | Transportation & assignment; LP with bounded variables | 🚧 [Ch 5](Ch05-Transportation-Assignment) |
 | 4 | Case studies on industrial OR and DSS | 🚧 [Ch 18](Ch18-Forecasting-and-DSS) |
 | 4 | Game theory: two-person zero-sum, saddle points, graphical methods | 🚧 [Ch 12](Ch12-Decision-and-Game-Theory) |

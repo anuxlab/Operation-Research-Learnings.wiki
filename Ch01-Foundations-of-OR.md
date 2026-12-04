@@ -5,7 +5,7 @@
 > **Prerequisites:** school algebra, basic calculus  
 > **Runnable code for this chapter:** `code/ch01_examples.py` · **Figures:** `code/generate_figures.py`
 
-**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems](#9-practice-problems) · [10 Complete solutions](#10-complete-solutions) · [11 References](#11-references)
+**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems with solutions](#9-practice-problems) · [10 References](#10-references)
 
 ---
 
@@ -146,26 +146,28 @@ Mathematical models can also be classified as *deterministic vs stochastic*, *st
 
 ### 4.2 General optimisation model
 
-$$
+
+```math
 \begin{aligned}
 \min_{x}\ \ & f(x) \\
 \text{s.t.}\ \ & g_i(x) \le 0, \quad i=1,\dots,m \\
 & h_j(x) = 0, \quad j=1,\dots,p \\
 & x \in X \subseteq \mathbb{R}^n
 \end{aligned}
-$$
+```
+
 
 | Term | Meaning |
 |---|---|
-| Decision variables $x$ | What the decision-maker controls |
+| Decision variables $`x`$ | What the decision-maker controls |
 | Parameters | Given data (costs, capacities, demands) |
-| Objective $f(x)$ | Measure of effectiveness to minimise (or maximise $-f$) |
-| Constraints $g_i, h_j$ | Restrictions on admissible $x$ |
-| **Feasible set** $F=\{x\in X: g_i(x)\le 0,\ h_j(x)=0\}$ | All decisions that respect every constraint |
-| **Optimal solution** $x^*$ | A feasible point with $f(x^*)\le f(x)$ for all feasible $x$ |
+| Objective $`f(x)`$ | Measure of effectiveness to minimise (or maximise $`-f`$) |
+| Constraints $`g_i, h_j`$ | Restrictions on admissible $`x`$ |
+| **Feasible set** $`F=\{x\in X: g_i(x)\le 0,\ h_j(x)=0\}`$ | All decisions that respect every constraint |
+| **Optimal solution** $`x^*`$ | A feasible point with $`f(x^*)\le f(x)`$ for all feasible $`x`$ |
 | Local vs global optimum | Best in a neighbourhood vs best overall |
 
-If $F=\varnothing$ the model is **infeasible**; if $f$ can be improved forever the model is **unbounded**.
+If $`F=\varnothing`$ the model is **infeasible**; if $`f`$ can be improved forever the model is **unbounded**.
 
 ### 4.3 Basic tools for optimisation (roadmap)
 
@@ -188,15 +190,15 @@ If $F=\varnothing$ the model is **infeasible**; if $f$ can be improved forever t
 
 **Problem.** A bakery makes products *A* and *B*. Each unit of A needs 2 oven-hours and 1 labour-hour; each unit of B needs 3 oven-hours and 1 labour-hour. The oven offers at most 12 hours and labour at most 5 hours per day. Profit is ₹4 per A and ₹5 per B. Only whole units can be baked. Find the most profitable plan.
 
-**Step 1 — Decision variables.** $A$ = units of A, $B$ = units of B (non-negative integers).
+**Step 1 — Decision variables.** $`A`$ = units of A, $`B`$ = units of B (non-negative integers).
 
-**Step 2 — Objective.** $\max Z = 4A + 5B$.
+**Step 2 — Objective.** $`\max Z = 4A + 5B`$.
 
-**Step 3 — Constraints.** Oven: $2A+3B\le 12$.  Labour: $A+B\le 5$.
+**Step 3 — Constraints.** Oven: $`2A+3B\le 12`$.  Labour: $`A+B\le 5`$.
 
-**Step 4 — Enumerate feasible integer plans.** Because $A\le 5$ and $B\le 4$, test all combinations:
+**Step 4 — Enumerate feasible integer plans.** Because $`A\le 5`$ and $`B\le 4`$, test all combinations:
 
-| $B\backslash A$ | 0 | 1 | 2 | 3 | 4 | 5 |
+| $`B\backslash A`$ | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | **0** | ✔ Z=0 | ✔ 4 | ✔ 8 | ✔ 12 | ✔ 16 | ✔ 20 |
 | **1** | ✔ 5 | ✔ 9 | ✔ 13 | ✔ 17 | ✔ 21 | ✘ (A+B=6) |
@@ -206,30 +208,34 @@ If $F=\varnothing$ the model is **infeasible**; if $f$ can be improved forever t
 
 That is **18 feasible plans** (count the ✔ cells: 6+5+4+2+1 = 18 ✓).
 
-**Step 5 — Pick the best.** The maximum entry is $Z=22$ at $(A,B)=(3,2)$. Check: oven $=2(3)+3(2)=12\le 12$ ✓, labour $=3+2=5\le 5$ ✓ — both constraints are *tight* (fully used).
+**Step 5 — Pick the best.** The maximum entry is $`Z=22`$ at $`(A,B)=(3,2)`$. Check: oven $`=2(3)+3(2)=12\le 12`$ ✓, labour $`=3+2=5\le 5`$ ✓ — both constraints are *tight* (fully used).
 
-**Step 6 — Compare with the LP relaxation.** Dropping integrality and solving the two tight equations $2A+3B=12$, $A+B=5$ gives $A=3, B=2$ — already integer, so the LP optimum equals the integer optimum, $Z^*=22$. *(This is a happy coincidence; in general rounding an LP solution can be infeasible or suboptimal — Chapter 7.)*
+**Step 6 — Compare with the LP relaxation.** Dropping integrality and solving the two tight equations $`2A+3B=12`$, $`A+B=5`$ gives $`A=3, B=2`$ — already integer, so the LP optimum equals the integer optimum, $`Z^*=22`$. *(This is a happy coincidence; in general rounding an LP solution can be infeasible or suboptimal — Chapter 7.)*
 
 **Answer: bake 3 A and 2 B; profit ₹22; both resources fully used.**
 
-> **Check your understanding 1.1** — If profit on A rises to ₹7, which plan becomes best?
-> <details><summary>Answer</summary>
->
-> With $Z=7A+5B$, evaluate the candidates: $(5,0)=35$, $(4,1)=33$, $(3,2)=31$, $(0,4)=20$. The best is $(5,0)$ with $Z=35$ (oven use $=10\le 12$, labour $=5$). The more profitable product crowds out B.
-> </details>
+**Check your understanding 1.1** — If profit on A rises to ₹7, which plan becomes best?
+
+<details><summary>Answer</summary>
+
+With $`Z=7A+5B`$, evaluate the candidates: $`(5,0)=35`$, $`(4,1)=33`$, $`(3,2)=31`$, $`(0,4)=20`$. The best is $`(5,0)`$ with $`Z=35`$ (oven use $`=10\le 12`$, labour $`=5`$). The more profitable product crowds out B.
+</details>
 
 ---
 
 ### Example 1.2 — The systems approach: sub-optimisation (lot sizing)
 
-**Problem.** A plant needs $D=1200$ units/year. Each production run costs a fixed set-up $S=₹200$. Holding one unit in stock for a year costs $h=₹2$. Assume constant demand and instantaneous replenishment, so average stock is $q/2$ when each run makes $q$ units. The production manager wants to **minimise set-ups** (⇒ one run, $q=1200$). The stores manager wants to **minimise holding** (⇒ very small $q$). What should the *company* do?
+**Problem.** A plant needs $`D=1200`$ units/year. Each production run costs a fixed set-up $`S=₹200`$. Holding one unit in stock for a year costs $`h=₹2`$. Assume constant demand and instantaneous replenishment, so average stock is $`q/2`$ when each run makes $`q`$ units. The production manager wants to **minimise set-ups** (⇒ one run, $`q=1200`$). The stores manager wants to **minimise holding** (⇒ very small $`q`$). What should the *company* do?
 
-**Step 1 — System objective.** Total annual cost
-$$TC(q)=\underbrace{\frac{D}{q}S}_{\text{set-up}}+\underbrace{\frac{q}{2}h}_{\text{holding}}.$$
+**Step 1 — System objective.** Total annual cost = set-up cost + holding cost:
+
+```math
+TC(q)=\underbrace{\frac{D}{q}\,S}_{\text{set-up}}+\underbrace{\frac{q}{2}\,h}_{\text{holding}}
+```
 
 **Step 2 — Evaluate several lot sizes (horizontal table).**
 
-| $q$ | runs $D/q$ | set-up $=\frac{D}{q}S$ | holding $=\frac{q}{2}h$ | **total** |
+| $`q`$ | runs $`D/q`$ | set-up $`=\frac{D}{q}S`$ | holding $`=\frac{q}{2}h`$ | **total** |
 |---|---|---|---|---|
 | 1200 *(production's wish)* | 1 | 200.00 | 1200.00 | **1400.00** |
 | 600 | 2 | 400.00 | 600.00 | 1000.00 |
@@ -237,14 +243,41 @@ $$TC(q)=\underbrace{\frac{D}{q}S}_{\text{set-up}}+\underbrace{\frac{q}{2}h}_{\te
 | 300 | 4 | 800.00 | 300.00 | 1100.00 |
 | 100 *(stores' wish, nearly)* | 12 | 2400.00 | 100.00 | 2500.00 |
 
-**Step 3 — Calculus.** $TC'(q)=-\dfrac{DS}{q^2}+\dfrac h2=0\ \Rightarrow\ q^*=\sqrt{\dfrac{2DS}{h}}$, and $TC''(q)=\dfrac{2DS}{q^3}>0$ so this is a minimum (convex function).
+**Step 3 — Calculus: find the minimum.**
+
+```math
+\begin{aligned}
+TC'(q)&=-\frac{DS}{q^2}+\frac{h}{2}\\
+TC'(q)=0&\ \Rightarrow\ \frac{DS}{q^2}=\frac h2\\
+&\ \Rightarrow\ q^2=\frac{2DS}{h}\\
+&\ \Rightarrow\ q^*=\sqrt{\frac{2DS}{h}}
+\end{aligned}
+```
+
+```math
+TC''(q)=\frac{2DS}{q^3}>0\ \Rightarrow\ \text{a minimum (convex function)}
+```
 
 **Step 4 — Numbers.**
-$$q^*=\sqrt{\frac{2(1200)(200)}{2}}=\sqrt{240\,000}=489.90,\qquad TC(q^*)=\sqrt{2DSh}=\sqrt{960\,000}=979.80.$$
-At the optimum the set-up and holding costs are equal (489.90 each) — a general property.
+
+```math
+\begin{aligned}
+q^*&=\sqrt{\frac{2(1200)(200)}{2}}=\sqrt{240\,000}=489.90\\
+TC(q^*)&=\sqrt{2DSh}=\sqrt{2(1200)(200)(2)}=\sqrt{960\,000}=979.80
+\end{aligned}
+```
+
+At the optimum the set-up and holding costs are equal:
+
+```math
+\frac{D}{q^*}S=\frac{1200}{489.90}(200)=489.90,\qquad \frac{q^*}{2}h=489.90
+```
 
 **Step 5 — Value of the systems view.**
-$$\text{saving}=1400-979.80=₹420.20\ \text{per year}\ (30.0\%).$$
+
+```math
+\text{saving}=1400-979.80=₹420.20\ \text{per year}\quad\left(\frac{420.20}{1400}=30.0\%\right)
+```
 
 **Answer: produce about 490 units per run (≈ 2.45 runs/year); cost ₹979.80, a 30 % saving over the production-optimal policy.** (The EOQ model is developed fully in [Chapter 10](Ch10-Inventory-and-Supply-Chain).)
 
@@ -252,29 +285,46 @@ $$\text{saving}=1400-979.80=₹420.20\ \text{per year}\ (30.0\%).$$
 
 ### Example 1.3 — Problem formulation: where to put the ambulance base?
 
-**Problem.** Five neighbourhoods lie on a straight highway at positions $x=0,2,5,9,12$ km with $w=30,50,20,40,10$ emergency calls per day. Choose one base position $p$ minimising total call-kilometres $f(p)=\sum_i w_i|x_i-p|$.
+**Problem.** Five neighbourhoods lie on a straight highway at positions $`x=0,2,5,9,12`$ km with $`w=30,50,20,40,10`$ emergency calls per day. Choose one base position $`p`$ minimising total call-kilometres $`f(p)=\sum_i w_i|x_i-p|`$.
 
-**Step 1 — Why the optimum is at a demand point.** $f$ is piecewise linear and convex with slope changes only at the $x_i$; a convex piecewise-linear function attains its minimum at a breakpoint.
+**Step 1 — Why the optimum is at a demand point.**
 
-**Step 2 — Evaluate $f$ at each demand point.**
+* $`f(p)=\sum_i w_i|x_i-p|`$ is piecewise linear.
+* It is convex, and its slope changes only at the points $`x_i`$.
+* A convex piecewise-linear function attains its minimum at a breakpoint.
 
-* $f(0)=30\cdot0+50\cdot2+20\cdot5+40\cdot9+10\cdot12=0+100+100+360+120=680$
-* $f(2)=30\cdot2+0+20\cdot3+40\cdot7+10\cdot10=60+0+60+280+100=500$
-* $f(5)=30\cdot5+50\cdot3+0+40\cdot4+10\cdot7=150+150+0+160+70=530$
-* $f(9)=30\cdot9+50\cdot7+20\cdot4+0+10\cdot3=270+350+80+0+30=730$
-* $f(12)=30\cdot12+50\cdot10+20\cdot7+40\cdot3+0=360+500+140+120=1120$
+**Step 2 — Evaluate $`f`$ at each demand point.**
 
-**Step 3 — Shortcut: the weighted median.** Cumulative weights: 30, 80, 100, 140, 150. Half the total is 75; the cumulative weight first reaches ≥75 at $x=2$ (cumulative 80) ⇒ $p^*=2$. ✓ agrees with Step 2.
+* $`f(0)=30\cdot0+50\cdot2+20\cdot5+40\cdot9+10\cdot12=0+100+100+360+120=680`$
+* $`f(2)=30\cdot2+0+20\cdot3+40\cdot7+10\cdot10=60+0+60+280+100=500`$
+* $`f(5)=30\cdot5+50\cdot3+0+40\cdot4+10\cdot7=150+150+0+160+70=530`$
+* $`f(9)=30\cdot9+50\cdot7+20\cdot4+0+10\cdot3=270+350+80+0+30=730`$
+* $`f(12)=30\cdot12+50\cdot10+20\cdot7+40\cdot3+0=360+500+140+120=1120`$
 
-**Step 4 — Compare with the "obvious" centroid.** Weighted mean $=\dfrac{0\cdot30+2\cdot50+5\cdot20+9\cdot40+12\cdot10}{150}=\dfrac{680}{150}=4.533$ km, giving $f(4.533)=30(4.533)+50(2.533)+20(0.467)+40(4.467)+10(7.467)=525.33$ — worse than 500.
+**Step 3 — Shortcut: the weighted median.** Cumulative weights: 30, 80, 100, 140, 150. Half the total is 75; the cumulative weight first reaches ≥75 at $`x=2`$ (cumulative 80) ⇒ $`p^*=2`$. ✓ agrees with Step 2.
 
-**Answer: $p^*=2$ km, total 500 call-km/day ⇒ average response distance $500/150=3.33$ km.** The centroid is 5 % worse: *minimising distances ≠ minimising squared distances.*
+**Step 4 — Compare with the "obvious" centroid.**
 
-> **Check your understanding 1.3** — Why does moving the base 1 km right of $x=2$ (to 3) change cost by exactly $+30+50-20-40-10=+10$?
-> <details><summary>Answer</summary>
->
-> Right of 2, the slope of $f$ is (weight of points to the left) − (weight to the right) $=(30+50)-(20+40+10)=80-70=+10$ per km. So $f(3)=500+10=510$.
-> </details>
+```math
+\bar x=\frac{0(30)+2(50)+5(20)+9(40)+12(10)}{150}=\frac{680}{150}=4.533\ \text{km}
+```
+
+```math
+\begin{aligned}
+f(4.533)&=30(4.533)+50(2.533)+20(0.467)+40(4.467)+10(7.467)\\
+&=136.0+126.7+9.3+178.7+74.7\\
+&=525.33
+\end{aligned}
+```
+
+**Answer: $`p^*=2`$ km, total 500 call-km/day ⇒ average response distance $`500/150=3.33`$ km.** The centroid is 5 % worse: *minimising distances ≠ minimising squared distances.*
+
+**Check your understanding 1.3** — Why does moving the base 1 km right of $`x=2`$ (to 3) change cost by exactly $`+30+50-20-40-10=+10`$?
+
+<details><summary>Answer</summary>
+
+Right of 2, the slope of $`f`$ is (weight of points to the left) − (weight to the right) $`=(30+50)-(20+40+10)=80-70=+10`$ per km. So $`f(3)=500+10=510`$.
+</details>
 
 ---
 
@@ -342,83 +392,258 @@ Tools used in real projects are surveyed on the [Tools and Frameworks](Tools-and
 
 ## 9. Practice problems
 
-**Level A — classroom**
+> Each problem is followed immediately by its complete solution — try it first, then open **Show solution**.
 
-**P1.1** (Concept) List the seven stages of an OR study in order and state, for each, one way it can fail.
+### Level A — classroom
 
-**P1.2** (Enumeration) Maximise $Z=3A+4B$ subject to $A+2B\le 8$, $3A+2B\le 12$, $A,B$ non-negative integers. List how many feasible plans exist and find the best. Compare with the LP relaxation.
+#### P1.1 — Stages of an OR study
 
-**P1.3** (Facility) Demand points at $x=0,3,4,10$ km with weights $20,10,30,40$. Find the base position minimising $\sum w_i|x_i-p|$, and compare with the weighted mean.
+List the seven stages of an OR study in order and name one way each can fail.
 
-**P1.4** (Sub-optimisation) $D=2400$ units/yr, $S=₹50$ per run, $h=₹1.25$ per unit-year. Compute the EOQ, its cost, and the cost of the "single annual run" policy. By what percentage does the systems view save money?
+<details><summary><b>Show solution</b></summary>
 
-**Level B — examination**
+| # | Stage | Typical failure |
+|---|---|---|
+| 1 | Problem formulation | Wrong or vague objective — solving a symptom |
+| 2 | Data collection | Missing or biased data |
+| 3 | Model construction | Oversimplified (useless) or over-detailed (unsolvable) |
+| 4 | Deriving a solution | Solver intractable; local optimum taken as global |
+| 5 | Testing / validation | No real data to test against; confirmation bias |
+| 6 | Evaluating the solution | No sensitivity or risk analysis |
+| 7 | Implementation | User resistance, no training, no monitoring |
 
-**P1.5** Classify each as a *decision variable*, *parameter* or *constraint*: (a) number of buses on route 7; (b) bus capacity of 50; (c) at least one driver per bus; (d) hourly demand; (e) the budget.
+</details>
 
-**Level C — research flavour**
+#### P1.2 — Integer enumeration
 
-**P1.6** Prove that $f(p)=\sum_i w_i|x_i-p|$ ($w_i>0$) is minimised at a weighted median, and explain why the minimiser is not unique when the cumulative weight equals exactly half the total at some point.
+Maximise $`Z=3A+4B`$ subject to $`A+2B\le 8`$, $`3A+2B\le 12`$, with $`A,B`$ non-negative integers.
+Count the feasible plans, find the best one, and compare with the LP relaxation.
 
-**P1.7** Propose a *validation plan* for an ambulance-deployment model: name three tests (one historical, one extreme-condition, one expert-based) and the metric you would use for each.
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Bounds on the variables**
+
+```math
+3A\le 12\ \Rightarrow\ A\le 4,\qquad A+2B\le 8\ \Rightarrow\ B\le 4
+```
+
+**Step 2 — List feasible $`A`$ for every $`B`$**
+
+| $`B`$ | Constraint on $`A`$ from $`A+2B\le 8`$ | from $`3A+2B\le 12`$ | feasible $`A`$ | plans |
+|---|---|---|---|---|
+| 0 | $`A\le 8`$ | $`A\le 4`$ | 0–4 | 5 |
+| 1 | $`A\le 6`$ | $`A\le 3.33`$ | 0–3 | 4 |
+| 2 | $`A\le 4`$ | $`A\le 2.67`$ | 0–2 | 3 |
+| 3 | $`A\le 2`$ | $`A\le 2`$ | 0–2 | 3 |
+| 4 | $`A\le 0`$ | $`A\le 1.33`$ | 0 | 1 |
+
+```math
+\text{total}=5+4+3+3+1=16\ \text{feasible plans}
+```
+
+**Step 3 — Evaluate the best candidates**
+
+```math
+\begin{aligned}
+Z(2,3)&=3(2)+4(3)=6+12=18\\
+Z(0,4)&=0+16=16\\
+Z(1,3)&=3+12=15\\
+Z(2,2)&=6+8=14
+\end{aligned}
+```
+
+**Step 4 — Best plan:** $`(A,B)=(2,3)`$, $`Z=18`$.
+
+**Step 5 — LP relaxation** (solve the two tight lines)
+
+```math
+\begin{aligned}
+A+2B&=8\\
+3A+2B&=12\\
+\text{subtract: } 2A&=4\ \Rightarrow\ A=2,\quad B=3
+\end{aligned}
+```
+
+The LP optimum is already integer, so LP value $`=`$ integer value $`=18`$.
+
+![P1.2](images/fig_p1_2.png)
+
+</details>
+
+#### P1.3 — Ambulance base on a highway
+
+Demand points at $`x=0,3,4,10`$ km with weights $`20,10,30,40`$.
+Find $`p`$ minimising $`f(p)=\sum_i w_i|x_i-p|`$ and compare with the weighted mean.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Weighted-median rule.** Total weight $`W=100`$, half $`=50`$.
+
+| position | 0 | 3 | 4 | 10 |
+|---|---|---|---|---|
+| weight | 20 | 10 | 30 | 40 |
+| cumulative | 20 | 30 | **60** | 100 |
+
+The cumulative weight first reaches $`\ge 50`$ at $`x=4`$, so $`p^*=4`$.
+
+**Step 2 — Verify by evaluating $`f`$ at every demand point**
+
+```math
+\begin{aligned}
+f(0)&=20(0)+10(3)+30(4)+40(10)=0+30+120+400=550\\
+f(3)&=20(3)+10(0)+30(1)+40(7)=60+0+30+280=370\\
+f(4)&=20(4)+10(1)+30(0)+40(6)=80+10+0+240=\mathbf{330}\\
+f(10)&=20(10)+10(7)+30(6)+40(0)=200+70+180+0=450
+\end{aligned}
+```
+
+**Step 3 — Weighted mean**
+
+```math
+\bar x=\frac{0\cdot20+3\cdot10+4\cdot30+10\cdot40}{100}=\frac{0+30+120+400}{100}=5.5
+```
+
+```math
+f(5.5)=20(5.5)+10(2.5)+30(1.5)+40(4.5)=110+25+45+180=360
+```
+
+**Step 4 — Compare**
+
+```math
+360-330=30\ \text{call-km}\quad(\approx 8.3\%\ \text{worse than the median})
+```
+
+![P1.3](images/fig_p1_3.png)
+
+</details>
+
+#### P1.4 — Sub-optimisation (EOQ)
+
+$`D=2400`$ units/yr, $`S=₹50`$ per run, $`h=₹1.25`$ per unit-year.
+Compute the EOQ, its cost, the cost of a single annual run, and the percentage saving.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Total cost model**
+
+```math
+TC(q)=\frac{D}{q}S+\frac{q}{2}h
+```
+
+**Step 2 — Optimal lot size**
+
+```math
+q^*=\sqrt{\frac{2DS}{h}}=\sqrt{\frac{2(2400)(50)}{1.25}}=\sqrt{192\,000}=438.18
+```
+
+**Step 3 — Minimum cost**
+
+```math
+TC^*=\sqrt{2DSh}=\sqrt{2(2400)(50)(1.25)}=\sqrt{300\,000}=547.72
+```
+
+```math
+\text{runs per year}=\frac{D}{q^*}=\frac{2400}{438.18}=5.48
+```
+
+**Step 4 — Single annual run ($`q=2400`$)**
+
+```math
+TC(2400)=\frac{2400}{2400}(50)+\frac{2400}{2}(1.25)=50+1500=1550
+```
+
+**Step 5 — Saving**
+
+```math
+1550-547.72=₹1002.28,\qquad \frac{1002.28}{1550}=64.7\%
+```
+
+![P1.4](images/fig_p1_4.png)
+
+</details>
+
+### Level B — examination
+
+#### P1.5 — Classify the model elements
+
+Classify each as *decision variable*, *parameter* or *constraint*:
+(a) number of buses on route 7; (b) bus capacity of 50; (c) at least one driver per bus; (d) hourly demand; (e) the budget.
+
+<details><summary><b>Show solution</b></summary>
+
+| item | class | reason |
+|---|---|---|
+| (a) buses on route 7 | decision variable | under the planner's control |
+| (b) capacity 50 | parameter | given data |
+| (c) ≥ 1 driver per bus | constraint | rule restricting decisions |
+| (d) hourly demand | parameter | uncontrollable input |
+| (e) the budget | parameter defining a constraint | limit on total cost |
+
+</details>
+
+### Level C — research flavour
+
+#### P1.6 — The weighted median minimises $`\sum w_i|x_i-p|`$
+
+Prove it, and explain when the minimiser is not unique.
+
+<details><summary><b>Show solution (proof, line by line)</b></summary>
+
+**Setup.** Let $`w_i>0`$, $`W=\sum_i w_i`$, $`f(p)=\sum_i w_i|x_i-p|`$.
+
+**Line 1 — convexity.** Each $`w_i|x_i-p|`$ is convex in $`p`$, so their sum $`f`$ is convex.
+
+**Line 2 — slope.** For $`p`$ not equal to any $`x_i`$:
+
+```math
+f'(p)=\sum_{x_i<p}w_i-\sum_{x_i>p}w_i
+```
+
+**Line 3 — rewrite using $`W`$.** Let $`L(p)=\sum_{x_i<p}w_i`$. Then $`\sum_{x_i>p}w_i=W-L(p)`$ (no mass at $`p`$), so
+
+```math
+f'(p)=2L(p)-W
+```
+
+**Line 4 — sign analysis.**
+
+```math
+f'(p)<0\iff L(p)<\tfrac W2,\qquad f'(p)>0\iff L(p)>\tfrac W2
+```
+
+**Line 5 — minimiser.** $`f`$ decreases while less than half the weight lies to the left, and increases once more than half does. The minimum is at the point where the cumulative weight first reaches $`W/2`$ — the **weighted median**.
+
+**Line 6 — non-uniqueness.** If the cumulative weight up to some $`x_k`$ equals exactly $`W/2`$, then for $`p\in(x_k,x_{k+1})`$
+
+```math
+f'(p)=2\cdot\tfrac W2-W=0
+```
+
+so $`f`$ is constant on $`[x_k,x_{k+1}]`$ and every point there is optimal. ∎
+
+![Slope of f](images/fig_p1_6.png)
+
+</details>
+
+#### P1.7 — Validation plan for an ambulance-deployment model
+
+Name three tests (historical, extreme-condition, expert) and the metric for each.
+
+<details><summary><b>Show solution (sample answer)</b></summary>
+
+| test | procedure | metric |
+|---|---|---|
+| Historical back-test | replay last year's calls through the model | MAE and 90th-percentile response time vs. recorded |
+| Extreme condition | double call volume or remove one ambulance | response times must worsen monotonically |
+| Expert review | dispatchers inspect simulated assignments | share of decisions flagged as implausible |
+
+Add: sensitivity of the recommended base locations to ±20 % demand error.
+
+</details>
 
 ---
 
-## 10. Complete solutions
-
-<details><summary><b>P1.1 – solution</b></summary>
-
-1. Problem formulation — *wrong or vague objective*, solving a symptom rather than the problem.
-2. Data collection — *unavailable/biased data*.
-3. Model construction — *oversimplified or over-complicated model*.
-4. Deriving a solution — *solver intractable*; local optimum mistaken for global.
-5. Testing/validation — *no real-world test data; confirmation bias*.
-6. Evaluating the solution — *ignoring sensitivity / uncertainty*.
-7. Implementation — *user resistance, no training, no monitoring*.
-</details>
-
-<details><summary><b>P1.2 – solution</b></summary>
-
-*Candidates* ($A\le 4$ from $3A\le12$; $B\le4$ from $A+2B\le 8$). Feasible plans by $B$: $B=0$: $A=0..4$ (5 plans); $B=1$: $A=0..3$ (4: $3A\le10$, $A\le 3$; $A\le6$); $B=2$: $A=0..2$ (3: $3A\le 8\Rightarrow A\le2$); $B=3$: $A=0..2$ (3: $A\le2$ from $A+6\le 8$; $3A\le 6\Rightarrow A\le 2$); $B=4$: $A=0$ (1). Total $5+4+3+3+1=16$ ✓ (matches the computer count).
-
-Objective values for the best ones: $(2,3)=6+12=18$; $(0,4)=16$; $(1,3)=15$; $(2,2)=14$. **Best $=(2,3)$, $Z=18$.** LP relaxation: solving $A+2B=8$, $3A+2B=12$ gives $2A=4\Rightarrow A=2$, $B=3$ — integer, so LP value $=18$ also.
-</details>
-
-<details><summary><b>P1.3 – solution</b></summary>
-
-Cumulative weights: 20, 30, 60, 100; half $=50$ ⇒ first cumulative $\ge 50$ is at $x=4$. Verify:
-$f(0)=0+30+120+400=550$; $f(3)=60+0+30+280=370$; $f(4)=80+10+0+240=\mathbf{330}$; $f(10)=200+70+180+0=450$.
-Weighted mean $=\frac{0+30+120+400}{100}=5.5$; $f(5.5)=20(5.5)+10(2.5)+30(1.5)+40(4.5)=110+25+45+180=360$. The median beats the mean by $30$ call-km (8.3 %).
-</details>
-
-<details><summary><b>P1.4 – solution</b></summary>
-
-$q^*=\sqrt{2(2400)(50)/1.25}=\sqrt{192\,000}=438.18$; $TC^*=\sqrt{2(2400)(50)(1.25)}=\sqrt{300\,000}=547.72$ (about 5.48 runs/yr).
-Single run: $TC(2400)=50+\frac{2400}{2}(1.25)=50+1500=1550$.
-Saving $=1550-547.72=₹1002.28$, i.e. $64.7\%$.
-</details>
-
-<details><summary><b>P1.5 – solution</b></summary>
-
-(a) decision variable; (b) parameter; (c) constraint; (d) parameter (uncontrollable input); (e) parameter that defines a constraint.
-</details>
-
-<details><summary><b>P1.6 – solution (proof)</b></summary>
-
-For $p$ not equal to any $x_i$, $f'(p)=\sum_{x_i<p}w_i-\sum_{x_i>p}w_i$. $f$ is convex (a sum of convex functions $w_i|x_i-p|$), so a point is a minimiser iff $0\in\partial f(p)$, i.e. iff the weight strictly to the left is $\le W/2$ and the weight strictly to the right is $\le W/2$ where $W=\sum w_i$ — the definition of a weighted median. If the cumulative weight up to $x_k$ equals exactly $W/2$, then on $[x_k,x_{k+1}]$ the slope is $W/2-W/2=0$, so $f$ is constant there and every point of that interval is optimal.
-</details>
-
-<details><summary><b>P1.7 – solution (sample answer)</b></summary>
-
-* **Historical back-test:** replay last year's calls through the model and compare simulated response times with recorded ones — metric: mean absolute error and the 90th-percentile response time.
-* **Extreme-condition test:** double call volume or remove an ambulance — response times must degrade monotonically; metric: monotonicity check.
-* **Expert/face validity:** dispatchers review simulated assignments for implausible behaviour — metric: fraction of decisions flagged.
-Also report sensitivity of recommended base locations to ±20 % demand error.
-</details>
-
----
-
-## 11. References
+## 10. References
 
 1. Hillier, F. S., & Lieberman, G. J. (2015). *Introduction to Operations Research.* McGraw-Hill. [[search catalogue]](https://openlibrary.org/search?q=Hillier+Lieberman+Introduction+to+Operations+Research)
 2. Taha, H. A. (2013). *Operations Research: An Introduction* (9th ed.). Pearson. [[search catalogue]](https://openlibrary.org/search?q=Taha+Operations+Research+An+Introduction)
