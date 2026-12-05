@@ -115,7 +115,7 @@ Written out: $`z=\sum_j c_jx_j`$ and, for each constraint $`i`$, $`\sum_j a_{ij}
 * A point $`x\in P`$ is an **extreme point** (vertex) if it cannot be written as $`\lambda y+(1-\lambda)z`$ with $`y\ne z\in P`$, $`0<\lambda<1`$ — it does not lie in the *interior of any segment* in $`P`$.
 * A **bounded** polyhedron (polytope) equals the convex hull of its extreme points (finite-dimensional Minkowski/Krein–Milman theorem; see [Bazaraa, Jarvis & Sherali, *Linear Programming and Network Flows*](https://openlibrary.org/search?q=Bazaraa+Jarvis+Sherali+Linear+Programming+and+Network+Flows)). An unbounded polyhedron is the convex hull of its extreme points **plus** non-negative combinations of *extreme directions*.
 
-**Why the optimum is at a vertex (bounded case).** If $`P=\operatorname{conv}\{v_1,\dots,v_k\}`$ and $`x=\sum\lambda_iv_i`$, then $`c^\top x=\sum\lambda_ic^\top v_i\le\max_ic^\top v_i`$. So the best vertex is at least as good as any point.
+**Why the optimum is at a vertex (bounded case).** If $`P=\mathrm{conv}\{v_1,\dots,v_k\}`$ and $`x=\sum\lambda_iv_i`$, then $`c^\top x=\sum\lambda_ic^\top v_i\le\max_ic^\top v_i`$. So the best vertex is at least as good as any point.
 
 ### 4.4 Basic feasible solutions (BFS)
 

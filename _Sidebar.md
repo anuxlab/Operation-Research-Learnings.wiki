@@ -65,8 +65,23 @@
 - [Practice with solutions](Ch06-Network-Optimisation#9-practice-problems)
 
 </details>
-- 🚧 [7. Integer and Mixed-Integer Programming](Ch07-Integer-Programming)
-- 🚧 [8. Dynamic Programming](Ch08-Dynamic-Programming)
+<details><summary>✅ 7. Integer & Mixed-Integer Programming</summary>
+
+- [Modelling with binaries](Ch07-Integer-Programming#4-mathematical-formulation)
+- [Branch and bound](Ch07-Integer-Programming#5-worked-numerical-examples)
+- [Gomory cuts](Ch07-Integer-Programming#5-worked-numerical-examples)
+- [TSP & cutting stock](Ch07-Integer-Programming#5-worked-numerical-examples)
+- [Practice with solutions](Ch07-Integer-Programming#9-practice-problems)
+
+</details>
+<details><summary>✅ 8. Dynamic Programming</summary>
+
+- [Bellman's principle](Ch08-Dynamic-Programming#4-mathematical-formulation)
+- [Backward/forward recursion](Ch08-Dynamic-Programming#4-mathematical-formulation)
+- [Worked examples](Ch08-Dynamic-Programming#5-worked-numerical-examples)
+- [Practice with solutions](Ch08-Dynamic-Programming#9-practice-problems)
+
+</details>
 
 **Planning & stochastic**
 

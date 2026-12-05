@@ -149,7 +149,7 @@ Given capacities $`u_{ij}`$, a source $`s`$, a sink $`t`$, a **flow** satisfies 
 * The **residual network** has, for each arc, a forward residual capacity $`u_{ij}-x_{ij}`$ and a backward residual capacity $`x_{ij}`$ (the right to cancel flow).
 * An **augmenting path** is an $`s`$–$`t`$ path in the residual network; its **bottleneck** is its smallest residual capacity.
 * **Ford–Fulkerson** ([1956](https://doi.org/10.4153/CJM-1956-045-5)): augment along any path until none exists. **Edmonds–Karp** uses a *shortest* (fewest-arcs) path found by BFS, giving $`O(nm^2)`$ regardless of the capacities.
-* An **$`s`$–$`t`$ cut** $`(S,\bar S)`$ with $`s\in S`$, $`t\in\bar S`$ has capacity $`\operatorname{cap}(S,\bar S)=\sum_{i\in S,\,j\in\bar S}u_{ij}`$.
+* An **$`s`$–$`t`$ cut** $`(S,\bar S)`$ with $`s\in S`$, $`t\in\bar S`$ has capacity $`\mathrm{cap}(S,\bar S)=\sum_{i\in S,\,j\in\bar S}u_{ij}`$.
 
 **Theorem (max-flow min-cut).** The maximum flow value equals the minimum cut capacity.
 
@@ -158,14 +158,14 @@ Given capacities $`u_{ij}`$, a source $`s`$, a sink $`t`$, a **flow** satisfies 
 1. *Weak direction:* for any flow $`x`$ and cut $`(S,\bar S)`$, the value of the flow equals the net flow across the cut:
 
 ```math
-|x|=\sum_{i\in S,j\in\bar S}x_{ij}-\sum_{i\in\bar S,j\in S}x_{ij}\le\sum_{i\in S,j\in\bar S}u_{ij}=\operatorname{cap}(S,\bar S)
+|x|=\sum_{i\in S,j\in\bar S}x_{ij}-\sum_{i\in\bar S,j\in S}x_{ij}\le\sum_{i\in S,j\in\bar S}u_{ij}=\mathrm{cap}(S,\bar S)
 ```
 
 2. *Strong direction:* take a flow with **no** augmenting path and let $`S`$ be the set of nodes reachable from $`s`$ in the residual network.
 3. $`t\notin S`$ (otherwise an augmenting path exists), so $`(S,\bar S)`$ is an $`s`$–$`t`$ cut.
 4. Every arc $`(i,j)`$ from $`S`$ to $`\bar S`$ must be saturated ($`x_{ij}=u_{ij}`$), else $`j`$ would be reachable.
 5. Every arc from $`\bar S`$ to $`S`$ must carry zero flow, else its backward residual arc would make $`i`$ reachable.
-6. Hence $`|x|=\operatorname{cap}(S,\bar S)`$ and by step 1 this flow is maximum and the cut minimum. ∎
+6. Hence $`|x|=\mathrm{cap}(S,\bar S)`$ and by step 1 this flow is maximum and the cut minimum. ∎
 
 ### 4.5 Minimum-cost flow: optimality and algorithms
 
@@ -298,7 +298,7 @@ Capacities: $`s\to a:16`$, $`s\to c:13`$, $`a\to b:12`$, $`c\to a:4`$, $`b\to c:
 **Minimum cut.** After the last augmentation the nodes reachable from $`s`$ in the residual network are $`S=\{s,a,c,d\}`$ (arcs $`a\to b`$, $`d\to b`$, $`d\to t`$ are saturated).
 
 ```math
-\operatorname{cap}(S,\bar S)=u_{ab}+u_{db}+u_{dt}=12+7+4=23=\text{maximum flow}\ \checkmark
+\mathrm{cap}(S,\bar S)=u_{ab}+u_{db}+u_{dt}=12+7+4=23=\text{maximum flow}\ \checkmark
 ```
 
 *Meaning:* the bottleneck of this network is those three arcs; increasing any capacity elsewhere does nothing.
@@ -590,7 +590,7 @@ For the network of Example 6.1, verify that the distances are a feasible dual so
 4. Use $`x_{ij}\le u_{ij}`$ in the first sum and $`x_{ij}\ge0`$ in the second:
 
 ```math
-|x|\le\sum_{i\in S,\,j\in\bar S}u_{ij}=\operatorname{cap}(S,\bar S)
+|x|\le\sum_{i\in S,\,j\in\bar S}u_{ij}=\mathrm{cap}(S,\bar S)
 ```
 
 ∎

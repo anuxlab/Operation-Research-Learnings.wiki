@@ -13,9 +13,9 @@ How each unit of the course outline is covered. ✅ = written in draft 1.
 | 4 | Game theory: two-person zero-sum, saddle points, graphical methods | 🚧 [Ch 12](Ch12-Decision-and-Game-Theory) |
 | 5 | PERT/CPM; sequencing & scheduling; DSM analysis; M7 tools | 🚧 [Ch 9](Ch09-Project-Management) |
 | 5 | Decision analysis | 🚧 [Ch 12](Ch12-Decision-and-Game-Theory) |
-| 7 | ILP; branch & bound; cutting planes; TSP; cutting stock; material optimisation | 🚧 [Ch 7](Ch07-Integer-Programming) |
+| 7 | ILP; branch & bound; cutting planes; TSP; cutting stock; material optimisation | ✅ [Ch 7](Ch07-Integer-Programming) |
 | 7 | Minimum-cost network flow; network models | ✅ [Ch 6](Ch06-Network-Optimisation) |
-| 8 | Deterministic DP; Bellman's principle; forward/backward; continuous & discrete | 🚧 [Ch 8](Ch08-Dynamic-Programming) |
+| 8 | Deterministic DP; Bellman's principle; forward/backward; continuous & discrete | ✅ [Ch 8](Ch08-Dynamic-Programming) |
 | 9 | Queueing: M/M/1, M/M/c, machine interference, M/G/1, M/G/c | 🚧 [Ch 11](Ch11-Queueing-Theory) |
 | 10 | Inventory control and supply chain | 🚧 [Ch 10](Ch10-Inventory-and-Supply-Chain) |
 | 11 | Nonlinear programming; steepest descent; conjugate directions; Lagrange; KKT | 🚧 [Ch 13](Ch13-Nonlinear-Optimisation) |
