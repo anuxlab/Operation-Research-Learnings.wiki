@@ -85,8 +85,24 @@
 
 **Planning & stochastic**
 
-- 🚧 [9. Project Management](Ch09-Project-Management)
-- 🚧 [10. Inventory and Supply-Chain Optimisation](Ch10-Inventory-and-Supply-Chain)
+<details><summary>✅ 9. Project Management</summary>
+
+- [CPM & PERT](Ch09-Project-Management#4-mathematical-formulation)
+- [Crashing & levelling](Ch09-Project-Management#5-worked-numerical-examples)
+- [Sequencing (Johnson, SPT)](Ch09-Project-Management#4-mathematical-formulation)
+- [DSM & M7 tools](Ch09-Project-Management#4-mathematical-formulation)
+- [Practice with solutions](Ch09-Project-Management#9-practice-problems)
+
+</details>
+<details><summary>✅ 10. Inventory & Supply Chain</summary>
+
+- [EOQ family](Ch10-Inventory-and-Supply-Chain#4-mathematical-formulation)
+- [Safety stock (Q,R)](Ch10-Inventory-and-Supply-Chain#5-worked-numerical-examples)
+- [Newsvendor](Ch10-Inventory-and-Supply-Chain#4-mathematical-formulation)
+- [Pooling, multi-echelon, bullwhip](Ch10-Inventory-and-Supply-Chain#4-mathematical-formulation)
+- [Practice with solutions](Ch10-Inventory-and-Supply-Chain#9-practice-problems)
+
+</details>
 - 🚧 [11. Queueing Theory](Ch11-Queueing-Theory)
 - 🚧 [12. Decision and Game Theory](Ch12-Decision-and-Game-Theory)
 

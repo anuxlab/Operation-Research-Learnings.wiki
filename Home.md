@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 4 status:** Chapters **1–8** are complete (87 figures, 51 worked examples, 63 practice problems — every solution sits directly under its problem). Chapters 9–19 are scaffolded with their scope and will be filled in over the next drafts.
+> **Draft 5 status:** Chapters **1–10** are complete (109 figures, 68 worked examples, 81 practice problems — every solution sits directly under its problem). Chapters 11–19 are scaffolded with their scope and will be filled in over the next drafts.
 
 ## How to use this wiki
 
@@ -30,8 +30,8 @@ flowchart LR
 | 6 | [Network Optimisation](Ch06-Network-Optimisation) | ✅ written |
 | 7 | [Integer and Mixed-Integer Programming](Ch07-Integer-Programming) | ✅ written |
 | 8 | [Dynamic Programming](Ch08-Dynamic-Programming) | ✅ written |
-| 9 | [Project Management (CPM, PERT, DSM, M7 tools)](Ch09-Project-Management) | 🚧 planned |
-| 10 | [Inventory and Supply-Chain Optimisation](Ch10-Inventory-and-Supply-Chain) | 🚧 planned |
+| 9 | [Project Management (CPM, PERT, DSM, M7 tools)](Ch09-Project-Management) | ✅ written |
+| 10 | [Inventory and Supply-Chain Optimisation](Ch10-Inventory-and-Supply-Chain) | ✅ written |
 | 11 | [Queueing Theory](Ch11-Queueing-Theory) | 🚧 planned |
 | 12 | [Decision and Game Theory](Ch12-Decision-and-Game-Theory) | 🚧 planned |
 | 13 | [Nonlinear Optimisation](Ch13-Nonlinear-Optimisation) | 🚧 planned |
