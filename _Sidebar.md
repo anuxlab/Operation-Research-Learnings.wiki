@@ -103,8 +103,24 @@
 - [Practice with solutions](Ch10-Inventory-and-Supply-Chain#9-practice-problems)
 
 </details>
-- 🚧 [11. Queueing Theory](Ch11-Queueing-Theory)
-- 🚧 [12. Decision and Game Theory](Ch12-Decision-and-Game-Theory)
+<details><summary>✅ 11. Queueing Theory</summary>
+
+- [Little's law & birth–death](Ch11-Queueing-Theory#4-mathematical-formulation)
+- [M/M/1, M/M/c](Ch11-Queueing-Theory#5-worked-numerical-examples)
+- [Machine interference](Ch11-Queueing-Theory#5-worked-numerical-examples)
+- [M/G/1, M/G/c](Ch11-Queueing-Theory#5-worked-numerical-examples)
+- [Practice with solutions](Ch11-Queueing-Theory#9-practice-problems)
+
+</details>
+<details><summary>✅ 12. Decision & Game Theory</summary>
+
+- [Decision criteria & EVPI](Ch12-Decision-and-Game-Theory#4-mathematical-formulation)
+- [Decision trees & Bayes](Ch12-Decision-and-Game-Theory#5-worked-numerical-examples)
+- [Zero-sum games](Ch12-Decision-and-Game-Theory#4-mathematical-formulation)
+- [LP solution of games](Ch12-Decision-and-Game-Theory#5-worked-numerical-examples)
+- [Practice with solutions](Ch12-Decision-and-Game-Theory#9-practice-problems)
+
+</details>
 
 **Advanced**
 

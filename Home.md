@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 5 status:** Chapters **1–10** are complete (109 figures, 68 worked examples, 81 practice problems — every solution sits directly under its problem). Chapters 11–19 are scaffolded with their scope and will be filled in over the next drafts.
+> **Draft 6 status:** Chapters **1–12** are complete (127 figures, 83 worked examples, 98 practice problems — every solution sits directly under its problem). Chapters 13–19 are scaffolded with their scope and will be filled in over the next drafts.
 
 ## How to use this wiki
 
@@ -32,8 +32,8 @@ flowchart LR
 | 8 | [Dynamic Programming](Ch08-Dynamic-Programming) | ✅ written |
 | 9 | [Project Management (CPM, PERT, DSM, M7 tools)](Ch09-Project-Management) | ✅ written |
 | 10 | [Inventory and Supply-Chain Optimisation](Ch10-Inventory-and-Supply-Chain) | ✅ written |
-| 11 | [Queueing Theory](Ch11-Queueing-Theory) | 🚧 planned |
-| 12 | [Decision and Game Theory](Ch12-Decision-and-Game-Theory) | 🚧 planned |
+| 11 | [Queueing Theory](Ch11-Queueing-Theory) | ✅ written |
+| 12 | [Decision and Game Theory](Ch12-Decision-and-Game-Theory) | ✅ written |
 | 13 | [Nonlinear Optimisation](Ch13-Nonlinear-Optimisation) | 🚧 planned |
 | 14 | [Stochastic and Robust Optimisation](Ch14-Stochastic-and-Robust-Optimisation) | 🚧 planned |
 | 15 | [Multiobjective Optimisation](Ch15-Multiobjective-Optimisation) | 🚧 planned |
