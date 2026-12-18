@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 6 status:** Chapters **1–12** are complete (127 figures, 83 worked examples, 98 practice problems — every solution sits directly under its problem). Chapters 13–19 are scaffolded with their scope and will be filled in over the next drafts.
+> **Draft 7 status:** Chapters **1–13** are complete (146 figures, 91 worked examples, 108 practice problems — every solution sits directly under its problem). Chapters 14–19 are scaffolded with their scope and will be filled in over the next drafts.
 
 ## How to use this wiki
 
@@ -34,7 +34,7 @@ flowchart LR
 | 10 | [Inventory and Supply-Chain Optimisation](Ch10-Inventory-and-Supply-Chain) | ✅ written |
 | 11 | [Queueing Theory](Ch11-Queueing-Theory) | ✅ written |
 | 12 | [Decision and Game Theory](Ch12-Decision-and-Game-Theory) | ✅ written |
-| 13 | [Nonlinear Optimisation](Ch13-Nonlinear-Optimisation) | 🚧 planned |
+| 13 | [Nonlinear Optimisation](Ch13-Nonlinear-Optimisation) | ✅ written |
 | 14 | [Stochastic and Robust Optimisation](Ch14-Stochastic-and-Robust-Optimisation) | 🚧 planned |
 | 15 | [Multiobjective Optimisation](Ch15-Multiobjective-Optimisation) | 🚧 planned |
 | 16 | [Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics) | 🚧 planned |

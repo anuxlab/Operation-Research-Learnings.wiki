@@ -124,7 +124,16 @@
 
 **Advanced**
 
-- 🚧 [13. Nonlinear Optimisation](Ch13-Nonlinear-Optimisation)
+<details><summary>✅ 13. Nonlinear Optimisation</summary>
+
+- [Optimality conditions & convexity](Ch13-Nonlinear-Optimisation#4-mathematical-formulation)
+- [Steepest descent, Newton, CG](Ch13-Nonlinear-Optimisation#5-worked-numerical-examples)
+- [Lagrange & KKT](Ch13-Nonlinear-Optimisation#5-worked-numerical-examples)
+- [Code](Ch13-Nonlinear-Optimisation#6-computational-implementation)
+- [Practice with solutions](Ch13-Nonlinear-Optimisation#9-practice-problems)
+
+</details>
+
 - 🚧 [14. Stochastic and Robust Optimisation](Ch14-Stochastic-and-Robust-Optimisation)
 - 🚧 [15. Multiobjective Optimisation](Ch15-Multiobjective-Optimisation)
 - 🚧 [16. Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics)
