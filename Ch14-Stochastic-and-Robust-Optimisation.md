@@ -1,15 +1,738 @@
 # Chapter 14 — Stochastic and Robust Optimisation
 
-> 🚧 **Status: planned — not yet written in this draft.**  
-> **Syllabus coverage:** Research extension
+> **Level:** Postgraduate → research  
+> **Syllabus coverage:** Research extension — optimisation when data are uncertain (scenario-based stochastic programming, chance constraints, risk measures, robust counterparts).  
+> **Prerequisites:** [Chapter 4](Ch04-Simplex-Duality-Sensitivity) (LP, duality), [Chapter 10](Ch10-Inventory-and-Supply-Chain) (newsvendor), [Chapter 12](Ch12-Decision-and-Game-Theory) (EVPI, decision trees), [Chapter 13](Ch13-Nonlinear-Optimisation) (convexity, KKT)  
+> **Runnable code:** `code/sto_tools.py` (all solvers), `code/ch14_examples.py` · **Figures and tables:** `build/build_ch14.py`
 
-## Planned content
+**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems with solutions](#9-practice-problems) · [10 References](#10-references)
 
-* Scenario-based two-stage stochastic programming
-* Chance constraints
-* Robust counterparts (box, ellipsoidal uncertainty)
-* Value of stochastic solution
+---
 
-Every chapter will follow the standard 11-section structure (Introduction → Real-world application → Visual explanation → Mathematical formulation → Worked numerical examples → Computational implementation → Interpretation → Limitations → Practice problems → Complete solutions → References), with long step-by-step classroom numericals and verified Python code.
+## 1. Introduction
 
-*Previous: [Chapter 13](Ch13-Nonlinear-Optimisation) · Next: [Chapter 15](Ch15-Multiobjective-Optimisation)*
+Chapters 3–13 treated costs, demands and capacities as **known numbers**. In practice they are forecasts: demand is random, yields vary, travel times fluctuate. Solving the model with the *average* data and hoping for the best has two typical failures:
+
+* the plan is **infeasible** or very costly when reality deviates (a labour limit that is exceeded half of the time, Example 14.3);
+* the plan ignores the **option to react** once the uncertainty is revealed (buy more, re-route, work overtime).
+
+This chapter gives three families of answers.
+
+| Approach | Uncertainty is described by | Decision rule | Typical result |
+|---|---|---|---|
+| **Stochastic programming** (recourse) | scenarios with probabilities | best *average* cost, with corrective actions | a plan that hedges across scenarios |
+| **Chance constraints / risk measures** | probability statements, tail averages (CVaR) | constraint must hold with probability $`\ge\alpha`$; or control the bad tail | a plan with a stated reliability |
+| **Robust optimisation** | a set of possible data (box, ellipsoid, budget) | best *worst case* over the set | a plan that is feasible for every member of the set |
+
+The central message: **modelling the uncertainty is a decision**. Stochastic models need probabilities, robust models need a set; each trades optimality for protection in its own way.
+
+## 2. Real-world applications
+
+| Domain | Uncertain data | First-stage (here-and-now) | Second-stage / recourse | Model |
+|---|---|---|---|---|
+| Manufacturing, retail | demand | production or order quantity | emergency purchase, salvage, overtime | two-stage SP, newsvendor |
+| Energy | wind, solar, load | unit commitment (on/off) | economic dispatch, reserve use | SP with scenarios, chance constraints |
+| Supply chain design | demand, disruptions | open facilities | shipping flows | two-stage MIP, robust design |
+| Finance | returns | portfolio weights | rebalancing | CVaR optimisation |
+| Healthcare | arrivals, length of stay | staffing, beds | agency staff, diversion | chance constraints |
+| Telecom / cloud | traffic | capacity | rerouting | robust LP |
+| Agriculture | yield, price | acreage | buy or sell the shortfall or surplus | classic two-stage SP |
+
+## 3. Visual explanation
+
+### 3.1 Which way of treating uncertainty?
+
+```mermaid
+flowchart TD
+    A[Uncertain data] --> B{Reliable probabilities<br/>or many scenarios?}
+    B -- yes --> C{Can we react after<br/>seeing the outcome?}
+    C -- yes --> D[Two-stage stochastic program<br/>minimise expected cost, EVPI, VSS]
+    C -- no --> E[Chance constraint<br/>P(constraint) ≥ α]
+    B -- no, only ranges --> F[Robust optimisation<br/>box · ellipsoid · budget Γ]
+    D --> G{Tail risk matters?}
+    G -- yes --> H[CVaR objective<br/>Rockafellar–Uryasev LP]
+    G -- no --> I[Expected cost is enough]
+    E --> J[Check by Monte Carlo]
+    F --> J
+```
+
+### 3.2 A scenario tree (two stages)
+
+```mermaid
+flowchart LR
+    X[Here-and-now decision x<br/>made before demand is known] --> S1[low demand<br/>p = 0.3]
+    X --> S2[medium demand<br/>p = 0.4]
+    X --> S3[high demand<br/>p = 0.3]
+    S1 --> R1[recourse y1: buy or salvage]
+    S2 --> R2[recourse y2]
+    S3 --> R3[recourse y3]
+```
+
+![Card 14.1](images/fig14_card_twostage.png)  
+*Figure 14.1 — Example 14.1 solved "by hand" on a notebook card. Generated by `card` in `code/handwritten_cards.py` from the numbers of `build/build_ch14.py`.*
+
+![Two-stage](images/fig14_two_stage.png)  
+*Figure 14.2 — Left: cost of three plans in each scenario (Example 14.1). Right: the CVaR-optimal plan accepts a higher cost in good scenarios to cut the worst one (Example 14.5).*
+
+![Chance](images/fig14_chance.png)  
+*Figure 14.3 — Example 14.2: the optimal profit falls as the required probability $`\alpha`$ rises.*
+
+![Robust](images/fig14_robust.png)  
+*Figure 14.4 — Example 14.3: nominal, budget-, ellipsoid- and box-robust optima. Generated by `build/build_ch14.py`.*
+
+![Card 14.3](images/fig14_card_robust.png)  
+*Figure 14.5 — Example 14.3: the box-robust counterpart derived on a notebook card.*
+
+![Price](images/fig14_price_rob.png)  
+*Figure 14.6 — Price of robustness: profit versus the budget of uncertainty $`\Gamma`$ and the resulting violation probability (P14.9).*
+
+![SAA](images/fig14_saa.png)  
+*Figure 14.7 — Example 14.4: sample-average approximation, error of the solution and of the cost.*
+
+![Out of sample](images/fig14_oos.png)  
+*Figure 14.8 — Example 14.6: out-of-sample cost distributions of five planning policies.*
+
+---
+
+## 4. Mathematical formulation
+
+### 4.1 The uncertain linear program
+
+```math
+\min_x\ c^\top x\quad\text{s.t.}\quad A(\xi)\,x\le b(\xi),\ \ x\ge0,
+```
+
+where $`\xi`$ is an uncertain parameter vector. As written the problem is **not well defined**: "feasible" and "optimal" depend on the value of $`\xi`$ that will occur. Each approach below turns it into an ordinary optimisation problem.
+
+### 4.2 Two-stage stochastic program with recourse
+
+Decisions are split in time:
+
+1. **First stage** (here-and-now): choose $`x`$ before $`\xi`$ is known, cost $`c^\top x`$.
+2. **Second stage** (recourse): after $`\xi`$ is observed choose $`y`$ to repair or exploit the situation, cost $`q^\top y`$.
+
+```math
+\min_{x\in X}\ c^\top x+\mathcal Q(x),\qquad\mathcal Q(x)=\mathbb E_\xi\big[Q(x,\xi)\big],\qquad Q(x,\xi)=\min_{y\ge0}\big\{q^\top y:\ Wy=h(\xi)-T(\xi)x\big\}
+```
+
+**Properties.** For fixed $`\xi`$, $`Q(x,\xi)`$ is the value of an LP whose right-hand side is affine in $`x`$, hence **convex and piecewise linear in $`x`$**. An expectation of convex functions is convex, so $`\mathcal Q`$ is convex: the whole problem is a convex program.
+
+**Extensive form.** With a finite set of scenarios $`s=1..S`$ and probabilities $`p_s`$ the expectation is a sum and the problem becomes one big LP:
+
+```math
+\min\ c^\top x+\sum_{s=1}^Sp_s\,q^\top y_s\quad\text{s.t.}\quad T_sx+Wy_s=h_s\ (s=1..S),\ \ x\in X,\ y_s\ge0
+```
+
+The matrix has a *block-angular* structure (first-stage columns link all scenario blocks). Real solvers exploit this with Benders decomposition (the L-shaped method) or progressive hedging.
+
+**Recourse for a production plan.** If $`x_i`$ units are made before demand $`d_i`$ is known, the cheapest recourse is *buy the shortfall at $`q_i`$ and sell the leftover at $`v_i`$*:
+
+```math
+Q(x,d)=\sum_i\Big[q_i(d_i-x_i)^+-v_i(x_i-d_i)^+\Big]
+```
+
+Without a capacity constraint the problem separates by product and each $`x_i`$ is a **newsvendor quantile**: with $`F_i`$ the demand distribution,
+
+```math
+F_i(x_i^*)\ \ge\ \frac{q_i-c_i}{q_i-v_i}\qquad(\text{critical ratio, compare Chapter 10})
+```
+
+*Derivation (line by line).*
+
+1. The expected cost of product $`i`$ is $`g(x)=c\,x+q\,E(d-x)^++\dots-v\,E(x-d)^+`$.
+2. $`\dfrac{d}{dx}E(d-x)^+=-(1-F(x))`$ and $`\dfrac{d}{dx}E(x-d)^+=F(x)`$.
+3. $`g'(x)=c-q(1-F(x))-vF(x)=(q-v)F(x)-(q-c)`$.
+4. Setting $`g'=0`$ gives $`F(x)=\dfrac{q-c}{q-v}`$, and $`g''=(q-v)f(x)\ge0`$. ∎
+
+**Value measures.** Let $`RP`$ be the optimal value of the two-stage problem (the *recourse problem*), $`WS`$ the *wait-and-see* value (solve each scenario separately, then average) and $`EEV`$ the *expected result of the mean-value solution* (plan for $`\bar\xi`$, then face the scenarios). For minimisation:
+
+```math
+WS\ \le\ RP\ \le\ EEV,\qquad\text{EVPI}=RP-WS\ \ge0,\qquad\text{VSS}=EEV-RP\ \ge0
+```
+
+* **EVPI** (expected value of perfect information) — the most one should pay to learn $`\xi`$ before deciding.
+* **VSS** (value of the stochastic solution) — what modelling the uncertainty explicitly is worth compared with planning for the average. Proof of both inequalities in P14.6.
+
+### 4.3 Sample-average approximation (SAA)
+
+When $`\xi`$ is continuous, replace $`\mathbb E`$ by the average of $`N`$ independent samples:
+
+```math
+\hat g_N(x)=c^\top x+\frac1N\sum_{k=1}^NQ(x,\xi^k),\qquad\hat x_N=\arg\min\hat g_N
+```
+
+* **Consistency:** under mild conditions $`\hat x_N\to x^*`$ almost surely.
+* **Optimism bias:** $`\mathbb E[\min_x\hat g_N(x)]\le\min_x g(x)`$ — the sample optimum looks better than it is (the minimum of an average is at most the average of the minima over samples).
+* **Rate:** the solution error is typically of order $`1/\sqrt N`$ (statistical error of a quantile), while the *cost gap* $`g(\hat x_N)-g(x^*)`$ is smaller, often of order $`1/N`$ for piecewise-linear problems (Example 14.4).
+* **Evaluation rule:** judge $`\hat x_N`$ on **fresh samples**, never on the ones used to build it (Example 14.6).
+
+### 4.4 Chance constraints
+
+A **chance (probabilistic) constraint** asks that a constraint hold with probability at least $`\alpha`$:
+
+```math
+\mathbb P\big(a^\top x\le\beta(\xi)\big)\ \ge\ \alpha
+```
+
+For a normal right-hand side $`\beta\sim N(\mu,\sigma^2)`$:
+
+```math
+\mathbb P(a^\top x\le\beta)=\mathbb P\!\Big(\frac{\beta-\mu}{\sigma}\ge\frac{a^\top x-\mu}{\sigma}\Big)\ge\alpha\iff\frac{\mu-a^\top x}{\sigma}\ge z_\alpha\iff a^\top x\le\mu-z_\alpha\sigma,\qquad z_\alpha=\Phi^{-1}(\alpha)
+```
+
+— an ordinary **linear** constraint: the deterministic equivalent. For random *coefficients* $`a\sim N(\bar a,\Sigma)`$ one gets $`\bar a^\top x+z_\alpha\sqrt{x^\top\Sigma x}\le\beta`$, a **second-order cone** constraint (convex for $`\alpha\ge0.5`$). For general distributions the feasible set can be non-convex; the scenario approach (sample the constraint) is then used.
+
+*Joint* chance constraints $`\mathbb P(\text{all rows hold})\ge\alpha`$ are harder; Bonferroni splitting $`\alpha_i=1-(1-\alpha)/m`$ is a safe (conservative) approximation.
+
+### 4.5 Risk measures: CVaR
+
+Minimising the expectation ignores the tail. The **conditional value at risk** at level $`\alpha`$ is the average of the worst $`(1-\alpha)`$ share of outcomes:
+
+```math
+\mathrm{CVaR}_\alpha(Z)=\min_t\Big\{t+\frac1{1-\alpha}\,\mathbb E\big[(Z-t)^+\big]\Big\}
+```
+
+(**Rockafellar–Uryasev**). For scenario costs $`Z_s(x)`$ this is an LP: add $`t`$ and $`k_s\ge0`$ with $`k_s\ge Z_s(x)-t`$ and minimise $`t+\frac1{1-\alpha}\sum_sp_sk_s`$. Mixing the two objectives, $`(1-\lambda)\,\mathbb E[Z]+\lambda\,\mathrm{CVaR}_\alpha(Z)`$, traces a risk–return curve (Example 14.5). For a discrete distribution CVaR is computed by sorting (P14.5).
+
+### 4.6 Robust optimisation
+
+Replace probabilities by an **uncertainty set** $`\mathcal U`$ and demand feasibility for *every* member:
+
+```math
+\max_x\ c^\top x\quad\text{s.t.}\quad a^\top x\le b\ \ \ \forall a\in\mathcal U,\qquad x\ge0
+```
+
+Infinitely many constraints, but for common sets they collapse to one tractable constraint. Write $`a=\bar a+\hat a\circ u`$ (nominal plus scaled deviation):
+
+| Uncertainty set $`\mathcal U`$ | Robust counterpart of $`a^\top x\le b`$ | Type |
+|---|---|---|
+| **Box** $`\lvert u_j\rvert\le1`$ | $`\bar a^\top x+\sum_j\hat a_j\lvert x_j\rvert\le b`$ | LP (for $`x\ge0`$: use $`\bar a+\hat a`$) |
+| **Ellipsoid** $`\lVert u\rVert_2\le\Omega`$ | $`\bar a^\top x+\Omega\,\lVert\hat A x\rVert_2\le b`$ | second-order cone |
+| **Budget** $`\lvert u_j\rvert\le1,\ \sum_j\lvert u_j\rvert\le\Gamma`$ | $`\bar a^\top x+\Gamma z+\sum_jp_j\le b,\ z+p_j\ge\hat a_j\lvert x_j\rvert,\ z,p\ge0`$ | LP (Bertsimas–Sim) |
+
+*Why (line by line, proved in P14.7).*
+
+1. The robust constraint says $`\bar a^\top x+\max_{u\in\mathcal U}(\hat a\circ x)^\top u\le b`$.
+2. The inner maximum is the **support function** of $`\mathcal U`$ evaluated at $`\hat a\circ x`$.
+3. For the box it equals the $`\ell_1`$ norm $`\sum_j\hat a_j|x_j|`$; for the ball $`\lVert u\rVert_2\le\Omega`$ it is $`\Omega\lVert\hat a\circ x\rVert_2`$ (Cauchy–Schwarz). ∎
+
+**Budget of uncertainty.** The box protects against *all* coefficients being at their worst simultaneously — very conservative. Bertsimas and Sim allow at most $`\Gamma`$ coefficients to deviate fully: $`\Gamma=0`$ is the nominal problem, $`\Gamma=n`$ the box. For independent symmetric deviations the probability of violating the constraint is bounded by a quantity decreasing like $`e^{-\Gamma^2/(2n)}`$, so a **small** $`\Gamma`$ already gives strong protection (Figure 14.6).
+
+### 4.7 Choosing an approach
+
+| Question | Stochastic | Chance / CVaR | Robust |
+|---|---|---|---|
+| Needs a probability model? | yes | yes | no, only a set |
+| Can the plan adapt afterwards? | yes (recourse) | not directly | only with adjustable-robust extensions |
+| Protects against the tail? | only through the average | yes (explicitly) | yes (worst case in the set) |
+| Size of the model | grows with scenarios | moderate | stays close to the nominal LP |
+| Main risk | wrong probabilities | non-convexity, estimation | too conservative a set |
+
+---
+
+## 5. Worked numerical examples
+
+### Example 14.1 — Two-stage production planning: RP, WS, EEV, EVPI and VSS
+
+A plant makes two products **before** demand is known. Unit production costs $`c=(4,5)`$ (₹); the machine has 300 hours and a unit needs $`1`$ and $`2`$ hours. After demand is seen, a **shortfall** is bought from an outside supplier at $`q=(9,12)`$ and **leftover** stock is salvaged at $`v=(2,3)`$. Revenue is the same in every plan (all demand is served), so we minimise **net cost** $`c\cdot x+q\cdot(d-x)^+-v\cdot(x-d)^+`$.
+
+| Scenario | Probability | Demand $`(d_1,d_2)`$ |
+|---|---|---|
+| low | 0.3 | (60, 40) |
+| medium | 0.4 | (100, 80) |
+| high | 0.3 | (140, 120) |
+
+**Step 1 — Model (extensive form).** Variables $`x_1,x_2\ge0`$ and, for each scenario $`s`$, shortfalls $`u_{si}\ge0`$ and leftovers $`w_{si}\ge0`$:
+
+```math
+\begin{aligned}
+\min\ & 4x_1+5x_2+\sum_{s=1}^3p_s\sum_{i=1}^2\big(q_iu_{si}-v_iw_{si}\big)\\
+\text{s.t. }& x_i+u_{si}-w_{si}=d_{si}\quad(s=1,2,3;\ i=1,2)\\
+& x_1+2x_2\le300
+\end{aligned}
+```
+
+**Step 2 — What would a newsvendor do without the capacity limit?** Critical ratios $`\frac{9-4}{9-2}=0.7143`$ and $`\frac{12-5}{12-3}=0.7778`$. Because $`P(d_1\le100)=0.7<0.7143`$ and $`P(d_2\le80)=0.7<0.7778`$, both quantiles lie at the **high** demand: $`x=(140, 120)`$, expected net cost ₹960.0. That plan needs $`140+2(120)=380`$ hours — more than 300.
+
+**Step 3 — Solve the LP with capacity.** The optimal here-and-now plan is **$`x=(100, 100)`$** with expected net cost **RP = ₹978.0**. Capacity costs ₹18.0 per period on average compared with the unconstrained benchmark. (Checked by enumerating all integer plans with $`x_1+2x_2\le300`$: same optimum.)
+
+**Step 4 — Scenario table**
+
+| Scenario | Probability | $`(d_1,d_2)`$ | cost of RP plan $`x=(100,100)`$ | cost of EEV plan $`x=(100,80)`$ | wait-and-see plan | wait-and-see cost |
+|---|---|---|---|---|---|---|
+| low | 0.3 | (60, 40) | 640 | 600 | (60, 40) | 440 |
+| medium | 0.4 | (100, 80) | 840 | 800 | (100, 80) | 800 |
+| high | 0.3 | (140, 120) | 1500 | 1640 | (140, 80) | 1440 |
+
+**Step 5 — Value measures**
+
+| Quantity | Value |
+|---|---|
+| here-and-now optimum RP | 978.0 |
+| wait-and-see WS | 884.0 |
+| EEV (plan for the mean demand) | 992.0 |
+| EVPI = RP − WS | 94.0 |
+| VSS = EEV − RP | 14.0 |
+| ordering WS ≤ RP ≤ EEV | 884 ≤ 978 ≤ 992 ✓ |
+
+```math
+\text{WS}=884.0\ \le\ \text{RP}=978.0\ \le\ \text{EEV}=992.0\ \checkmark,\qquad\text{EVPI}=94.0,\qquad\text{VSS}=14.0
+```
+
+**Reading it.** The **mean-value plan** $`(100, 80)`$ looks perfect for the medium scenario but is ₹14.0 worse *on average* than the stochastic plan, because it leaves the high scenario badly exposed (expensive emergency purchases). Perfect foresight would save ₹94.0: that is the ceiling on any forecasting or market-research budget (compare EVPI in Chapter 12).
+
+**Check your understanding 14.1** — Why can VSS be zero even when EVPI is large?
+
+<details><summary>Answer</summary>
+
+The mean-value plan can coincide with the stochastic optimum (for example when the recourse is symmetric around the mean) while the scenarios still differ a lot — information would still be valuable (EVPI>0), but modelling the spread adds nothing (VSS=0). The two numbers answer different questions: *what is information worth* versus *what is the stochastic model worth*.
+</details>
+
+---
+
+### Example 14.2 — Chance constraint on an uncertain labour limit
+
+A workshop maximises $`40x_1+30x_2`$ subject to labour $`3x_1+2x_2\le b`$ where the available hours are random, $`b\sim N(120,12^2)`$, plus certain limits $`x_1+x_2\le45`$ and $`x_1\le35`$. Require $`\mathbb P(3x_1+2x_2\le b)\ge\alpha`$.
+
+**Step 1 — Deterministic equivalent** (§4.4): $`3x_1+2x_2\le120-z_\alpha\cdot12`$.
+
+**Step 2 — Solve the LP for several $`\alpha`$** and check each plan by drawing 400 000 values of $`b`$:
+
+| target $`\alpha`$ | $`z_\alpha`$ | labour limit $`120-z_\alpha\cdot12`$ | plan $`(x_1,x_2)`$ | profit | empirical $`P(\text{labour ok})`$ |
+|---|---|---|---|---|---|
+| 0.5 | 0.0000 | 120.00 | (30.00, 15.00) | 1650.0 | 50.00 % |
+| 0.8 | 0.8416 | 109.90 | (19.90, 25.10) | 1549.0 | 79.95 % |
+| 0.9 | 1.2816 | 104.62 | (14.62, 30.38) | 1496.2 | 89.98 % |
+| 0.95 | 1.6449 | 100.26 | (10.26, 34.74) | 1452.6 | 94.98 % |
+| 0.99 | 2.3263 | 92.08 | (2.08, 42.92) | 1370.8 | 98.99 % |
+
+**Step 3 — Reading the table.**
+
+1. At $`\alpha=0.5`$ the limit is just the mean 120 and the plan is the nominal optimum $`(30,15)`$, profit 1650.0 — which fails the labour limit **half of the time**.
+2. At $`\alpha=0.95`$: $`z=1.6449`$, limit $`120-19.74=100.26`$, plan $`(10.26, 34.74)`$, profit 1452.6.
+3. The empirical reliabilities match the targets: the deterministic equivalent is exact for a normal right-hand side.
+4. The price of 95 % reliability is $`1650.0-1452.6`$ in profit: each extra percentage point of safety costs more than the previous one (Figure 14.3).
+
+---
+
+### Example 14.3 — Robust counterparts of an uncertain labour requirement
+
+Same product mix, but now the **labour per unit** is uncertain: $`a_1\in[2.4,3.6]`$, $`a_2\in[1.5,2.5]`$ (nominal $`(3,2)`$, deviations $`\hat a=(0.6,0.5)`$), limit 120.
+
+**Step 1 — Nominal plan.** $`x=(30, 15)`$, profit 1650. If the coefficients vary uniformly in the box, this plan **exceeds** the labour limit in about half of the cases.
+
+**Step 2 — Box counterpart.** Since $`x\ge0`$ the worst case is the upper end of each coefficient: $`3.6x_1+2.5x_2\le120`$. With $`x_1+x_2\le45`$:
+
+```math
+\begin{aligned}
+3.6x_1+2.5(45-x_1)&=120\\
+1.1x_1&=7.5\ \Rightarrow\ x_1=6.82,\quad x_2=38.18\\
+Z&=40(6.82)+30(38.18)=1418.2
+\end{aligned}
+```
+
+The plan is **always** feasible, but profit fell by 14.0 % (Figure 14.5 shows the same derivation by hand).
+
+**Step 3 — Budget counterpart** ($`\Gamma=1`$: at most one coefficient at its extreme): solve the LP of §4.6. Plan $`(20.00, 24.00)`$, profit 1520.0.
+
+**Step 4 — Ellipsoidal counterpart** ($`\Omega=1.5`$): $`3x_1+2x_2+1.5\sqrt{(0.6x_1)^2+(0.5x_2)^2}\le120`$, solved as a second-order cone program. *Note:* a ball of radius $`1.5>\sqrt2`$ **contains** the box, so it is *more* conservative than the box here (profit 1371.8).
+
+**Step 5 — Compare the plans** (violation probability by simulation, $`a_j`$ uniform in the box):
+
+| model | plan | profit | P(labour exceeded), $`a_j`$ uniform in box |
+|---|---|---|---|
+| nominal | (30.00, 15.00) | 1650.0 | 50.01 % |
+| budget Γ=0.5 | (23.08, 21.92) | 1580.8 | 26.24 % |
+| budget Γ=1 | (20.00, 24.00) | 1520.0 | 12.44 % |
+| budget Γ=1.5 | (19.05, 22.86) | 1447.6 | 3.13 % |
+| ellipsoid Ω=1.5 | (14.59, 26.28) | 1371.8 | 0.00 % |
+| box (Γ=2) | (6.82, 38.18) | 1418.2 | 0.00 % |
+
+**Step 6 — Checks.** (i) Budget with $`\Gamma=2`$ equals the box counterpart (1418.2, verified). (ii) Violation probabilities fall steeply with a small $`\Gamma`$ while profit falls slowly — the case for a **budget** rather than the full box.
+
+**Check your understanding 14.3** — Why is the robust optimum never better than the nominal one?
+
+<details><summary>Answer</summary>
+
+The nominal coefficients are a member of the uncertainty set, so the robust feasible region is contained in the nominal one; maximising over a smaller set cannot give more. The loss is the **price of robustness**.
+</details>
+
+---
+
+### Example 14.4 — Sample-average approximation of a newsvendor
+
+One product, $`c=4`$, $`q=9`$, $`v=2`$, demand $`N(100,25^2)`$. The exact optimum is the quantile at the critical ratio $`\frac{5}{7}=0.7143`$: $`x^*=114.15`$, expected cost $`G(x^*)=459.48`$.
+
+**Step 1 — SAA as an LP.** With $`N`$ samples the extensive-form LP returns the sample quantile: for one sample of 200 draws the LP gives 114.073 vs sample quantile 114.073.
+
+**Step 2 — Repeat 500 times for several $`N`$** (new samples every time):
+
+| sample size $`N`$ | mean $`\hat x_N`$ | std. dev. of $`\hat x_N`$ | mean cost gap $`G(\hat x_N)-G(x^*)`$ | 95th percentile of gap |
+|---|---|---|---|---|
+| 10 | 112.53 | 9.61 | 4.506 | 18.360 |
+| 30 | 113.74 | 6.14 | 1.778 | 6.957 |
+| 100 | 114.11 | 3.26 | 0.503 | 2.348 |
+| 300 | 114.04 | 1.91 | 0.174 | 0.626 |
+| 1000 | 114.16 | 1.00 | 0.047 | 0.195 |
+| 3000 | 114.05 | 0.61 | 0.018 | 0.069 |
+
+**Step 3 — Reading it.**
+
+1. The mean of $`\hat x_N`$ approaches $`x^*=114.15`$ and its standard deviation falls like $`1/\sqrt N`$ (Figure 14.7, left).
+2. The **cost gap** falls roughly like $`1/N`$ (right): being 3 units off the optimal order hardly changes the cost near the flat minimum.
+3. Hence a modest sample already gives a near-optimal decision, but a confidence statement about the *decision* needs far more samples than one about the *cost*.
+
+---
+
+### Example 14.5 — Risk-averse plan: CVaR
+
+For the data of Example 14.1 minimise $`(1-\lambda)\,\mathbb E[\text{cost}]+\lambda\,\mathrm{CVaR}_{0.7}[\text{cost}]`$. With $`p_{\text{high}}=0.3`$, the 70 %-tail is exactly the **high** scenario.
+
+| weight $`\lambda`$ on CVaR | plan $`x`$ | expected cost | CVaR$`_{0.7}`$ | worst-scenario cost |
+|---|---|---|---|---|
+| 0 | (100, 100) | 978.0 | 1500.0 | 1500 |
+| 0.5 | (140, 80) | 988.0 | 1440.0 | 1440 |
+| 1.0 | (140, 80) | 988.0 | 1440.0 | 1440 |
+
+**Reading it.**
+
+1. $`\lambda=0`$ is the risk-neutral plan of Example 14.1 ($`x=(100, 100)`$, tail average ₹1500.0).
+2. $`\lambda=1`$ switches to $`x=(140,80)`$: expected cost rises from 978.0 to 988.0 (+₹10) but the worst scenario falls from 1500 to 1440.0 (Figure 14.2, right).
+3. The extra ₹10 is an *insurance premium*; whether it is worth paying depends on the firm's tolerance for a bad quarter.
+
+---
+
+### Example 14.6 — Case study: five planning policies tested on unseen demand
+
+Truth: demand is one of the three scenarios (probabilities as before) **plus** independent noise $`N(0,8^2)`$ on each product. Policies: (a) plan for the mean demand; (b) the stochastic plan RP from three scenarios; (c) SAA built from only 30 random observations; (d) the CVaR plan ($`=`$ the worst-scenario plan here). Each is evaluated on 6000 *fresh* demand draws:
+
+| policy | plan | mean cost | 95th percentile | worst of 6000 |
+|---|---|---|---|---|
+| mean-value (EEV) | (100, 80) | 1009.8 | 1763 | 2079 |
+| stochastic RP | (100, 100) | 985.0 | 1623 | 1939 |
+| SAA (N=30) | (109, 95) | 980.3 | 1609 | 1925 |
+| CVaR$`_{0.7}`$ (= worst-case plan) | (140, 80) | 1004.7 | 1569 | 1879 |
+
+**Reading it.**
+
+1. The mean-value plan has the **worst tail** (95th percentile and maximum), confirming VSS>0 in a realistic setting.
+2. The stochastic and SAA plans have almost identical average cost; with only 30 observations SAA is already competitive.
+3. The CVaR plan pays slightly more on average but has the **lowest worst case** — the three plans trace the usual risk–return trade-off (Figure 14.8).
+4. *Caveat:* differences between RP and SAA here are within simulation noise; always re-run with several seeds before ranking policies (Chapter 19).
+
+---
+
+## 6. Computational implementation
+
+**Python (SciPy/HiGHS)** — `code/sto_tools.py`, `code/ch14_examples.py`
+
+```python
+import numpy as np
+from sto_tools import two_stage, wait_and_see, robust_box, robust_budget, total_cost
+
+c=np.array([4,5.]); q=np.array([9,12.]); v=np.array([2,3.]); a=np.array([1,2.]); cap=300
+D=np.array([[60,40],[100,80],[140,120.]]); P=np.array([.3,.4,.3])
+x, rp, costs = two_stage(c, q, v, a, cap, D, P)           # extensive-form LP      -> x=(100,100), RP=978
+ws, ws_costs, ws_plans = wait_and_see(c, q, v, a, cap, D, P)   # solve each scenario separately -> 884
+xm, _, _ = two_stage(c, q, v, a, cap, [P @ D], [1.0])      # mean-value plan; evaluate with total_cost -> EEV=992
+xc, oc, cs = two_stage(c, q, v, a, cap, D, P, cvar_alpha=.7, lam=1.0)   # CVaR objective (Rockafellar-Uryasev LP)
+```
+
+**Verified output** (`python code/ch14_examples.py`):
+
+```
+Ex14.1 RP x=[100. 100.] cost 978.0 | WS 884.0 | EEV 992.0 (plan [100.  80.]) | EVPI 94.0 VSS 14.0
+       brute force over the integer grid: (978.0, (100, 100))
+Ex14.2 alpha=0.90 labour limit 104.62 plan [14.62 30.38] profit 1496.2
+Ex14.2 alpha=0.95 labour limit 100.26 plan [10.26 34.74] profit 1452.6
+Ex14.3 box [ 6.82 38.18] 1418.2 | budget(1) [20. 24.] 1520.0 | ellipsoid [14.59 26.28] 1371.8
+Ex14.5 lambda=0 plan [100. 100.] E[cost] 978.0 CVaR0.7 1500.0
+Ex14.5 lambda=1 plan [140.  80.] E[cost] 988.0 CVaR0.7 1440.0
+```
+
+**Other tools.** [Pyomo](https://www.pyomo.org/) with its stochastic extension (`mpi-sppy`) for large scenario trees and progressive hedging; [CVXPY](https://www.cvxpy.org/) for second-order-cone robust models (the ellipsoid example here uses SciPy SLSQP because CVXPY was not installed in the build environment); [JuMP](https://jump.dev/) with `StochasticPrograms.jl` and `RobustToolbox`-style packages; commercial solvers (Gurobi, CPLEX, Xpress) all offer SOCP and decomposition. See [Tools and Frameworks](Tools-and-Frameworks).
+
+---
+
+## 7. Interpretation
+
+* **Averaging the data is not averaging the answer.** The mean-value plan is optimal for a world that never occurs; VSS measures the cost of that shortcut.
+* **EVPI is a budget ceiling** for forecasting, sensors or market research; VSS is a budget ceiling for modelling effort.
+* **Reliability has a price that rises steeply** (Example 14.2): moving from 90 % to 99 % costs far more than from 50 % to 90 %.
+* **Robust ≠ pessimistic if the set is chosen well.** A budget $`\Gamma`$ of 1 out of 2 coefficients bought most of the protection for a small loss (Figure 14.6).
+* **Risk is a preference.** CVaR makes the decision-maker's attitude explicit as a number $`\lambda`$ instead of hiding it inside an expectation.
+
+## 8. Limitations
+
+* Stochastic programs need **probabilities** that are rarely known; scenario sets that are too small or biased give plans that look optimal in-sample and disappoint out of sample (optimism bias, §4.3).
+* The extensive form **grows linearly with scenarios** (and exponentially with stages); multi-stage problems need decomposition, scenario reduction or approximate dynamic programming (Chapter 8).
+* Chance constraints with non-normal data can be **non-convex**; sampling-based approximations need many samples for small violation probabilities.
+* Robust solutions are only as good as the **uncertainty set**: a box centred on a wrong nominal value protects against the wrong thing; large sets are overly conservative.
+* Static robust/stochastic plans do not model **adaptation**; adjustable robust optimisation and multi-stage recourse are research topics.
+* Integer first-stage variables turn the problem into a stochastic MIP: duality-based decomposition no longer applies directly.
+
+---
+
+## 9. Practice problems
+
+> Each problem is followed immediately by its complete solution — try it first, then open **Show solution**.
+
+### Level A — classroom
+
+#### P14.1 — A one-product two-stage problem
+
+A shop orders $`x`$ units at ₹4 **before** demand is known. Demand is 50 or 100 with probability 0.5 each. A shortfall is bought at ₹9; leftovers are salvaged at ₹2. Find the best order (RP), the wait-and-see value, the cost of ordering the average demand (EEV), EVPI and VSS.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Cost of ordering $`x`$ in each scenario**
+
+```math
+\begin{aligned}
+d=50:&\ 4x+9(50-x)^+-2(x-50)^+\\
+d=100:&\ 4x+9(100-x)^+-2(x-100)^+
+\end{aligned}
+```
+
+**Step 2 — Critical ratio:** $`\dfrac{9-4}{9-2}=\dfrac57=0.714`$. The cumulative distribution is $`F(50)=0.5<0.714`$, $`F(100)=1`$, so the smallest $`x`$ with $`F(x)\ge0.714`$ is **$`x=100`$**.
+
+**Step 3 — RP.** Cost at $`x=100`$: $`d=50`$: $`400-2(50)=300`$; $`d=100`$: $`400`$. Expected: $`0.5(300)+0.5(400)=\mathbf{350.0}`$.
+
+**Step 4 — Wait-and-see.** Knowing $`d`$, order exactly $`d`$: costs $`4(50)=200`$ and $`4(100)=400`$ → **WS = 300.0**.
+
+**Step 5 — EEV.** The mean demand is 75: cost at $`x=75`$: $`d=50`$: $`300-2(25)=250`$; $`d=100`$: $`300+9(25)=525`$ → EEV $`=0.5(250)+0.5(525)=\mathbf{387.5}`$.
+
+**Step 6 — Value measures**
+
+```math
+\text{EVPI}=350.0-300.0=50.0,\qquad\text{VSS}=387.5-350.0=37.5
+```
+
+**Check:** WS $`\le`$ RP $`\le`$ EEV: $`300.0\le350.0\le387.5`$ ✓ (solver and brute force agree).
+
+</details>
+
+#### P14.2 — A normal chance constraint
+
+Maximise $`3x_1+x_2`$ s.t. $`2x_1+x_2\le b`$, $`0\le x_1\le15`$, $`x_2\ge0`$, with $`b\sim N(40,5^2)`$ and $`\mathbb P(2x_1+x_2\le b)\ge0.95`$.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Deterministic equivalent.** $`z_{0.95}=1.6449`$:
+
+```math
+2x_1+x_2\le40-1.6449\times5=31.776
+```
+
+**Step 2 — Solve.** $`x_1`$ earns $`3`$ per $`2`$ units of the limit (1.5 per unit) versus $`1`$ per unit for $`x_2`$, so $`x_1`$ is raised to its bound 15 first: $`2(15)=30`$, leaving $`x_2=31.776-30=1.776`$.
+
+**Step 3 — Value:** $`3(15)+1.776=46.776`$. The nominal problem ($`b=40`$) gives $`x=(15,10)`$, profit 55.000.
+
+**Interpretation:** reliability of 95 % costs $`55.000-46.776`$ — exactly $`z\sigma\times1`$ because the marginal product of one unit of the limit is 1.
+
+</details>
+
+#### P14.3 — Box-robust counterpart
+
+Maximise $`5x_1+3x_2`$ s.t. $`a_1x_1+a_2x_2\le20`$ with $`a_1\in[3,5]`$, $`a_2\in[1.5,2.5]`$, and certain limits $`x_1+x_2\le8`$, $`x_1\le6`$, $`x\ge0`$. Find the nominal and the robust plan.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Nominal** $`(a_1,a_2)=(4,2)`$: vertex of $`4x_1+2x_2=20`$ and $`x_1+x_2=8`$:
+
+```math
+\begin{aligned}
+4x_1+2(8-x_1)&=20\ \Rightarrow\ 2x_1=4\ \Rightarrow\ x_1=2,\ x_2=6\\
+Z&=5(2)+3(6)=28
+\end{aligned}
+```
+
+Plan (2.00, 6.00), profit 28.00.
+
+**Step 2 — Robust row.** For $`x\ge0`$ take the upper ends: $`5x_1+2.5x_2\le20`$.
+
+**Step 3 — Intersect with $`x_1+x_2=8`$**
+
+```math
+5x_1+2.5(8-x_1)=20\ \Rightarrow\ 2.5x_1=0\ \Rightarrow\ x_1=0,\ x_2=8
+```
+
+Plan (0.000, 8.000), profit **24.000**.
+
+**Step 4 — Meaning.** The nominal plan breaks the labour row in about 50.0 % of random draws; the robust plan never does, at a cost of $`28-24=4`$ (14 %).
+
+</details>
+
+### Level B — examination
+
+#### P14.4 — Ellipsoidal counterpart
+
+Maximise $`x_1+x_2`$ s.t. $`a^\top x\le10`$, $`x\ge0`$, where $`a=(2,1)+u`$, $`\lVert u\rVert_2\le1`$. Find the robust optimum.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Counterpart** (§4.6, $`\hat A=I`$, $`\Omega=1`$): $`2x_1+x_2+\sqrt{x_1^2+x_2^2}\le10`$.
+
+**Step 2 — Guess the active set.** The objective gradient is $`(1,1)`$. Try $`x_1=0`$: the constraint becomes $`x_2+x_2=2x_2\le10`$, so $`x_2=5`$, $`Z=5`$.
+
+**Step 3 — KKT test at $`(0,5)`$.** Gradient of the constraint function $`g=2x_1+x_2+\lVert x\rVert`$: $`\big(2+\tfrac{x_1}{\lVert x\rVert},\,1+\tfrac{x_2}{\lVert x\rVert}\big)=(2,2)`$.
+
+```math
+(1,1)=\lambda(2,2)-\mu(1,0)\quad\Rightarrow\quad\lambda=\tfrac12,\ \mu=0\ \ (\ge0)\ \checkmark
+```
+
+**Step 4 — Convexity.** $`g`$ is convex (linear plus a norm) and the objective is linear, so the KKT point is the **global** optimum.
+
+**Answer:** $`x=(0.000, 5.000)`$, $`Z=5.000`$ (SLSQP and a grid search both give 5.000). Compared with the nominal LP the robust constraint reduces the best attainable $`x_1+x_2`$ from $`10`$ (with $`x=(0,10)`$) to 5.
+
+</details>
+
+#### P14.5 — CVaR of a discrete distribution
+
+Costs $`20,35,50,80,120`$ with probabilities $`0.40,0.25,0.20,0.10,0.05`$. Find the mean and $`\mathrm{CVaR}_\alpha`$ for $`\alpha=0.8,0.9,0.95`$.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Mean:** $`0.4(20)+0.25(35)+0.2(50)+0.1(80)+0.05(120)=8+8.75+10+8+6=40.75`$.
+
+**Step 2 — CVaR$`_{0.8}`$:** the worst 20 % of the probability mass: all of the cost 120 (0.05), all of 80 (0.10) and 0.05 of the cost 50:
+
+```math
+\frac{0.05(120)+0.10(80)+0.05(50)}{0.20}=\frac{6+8+2.5}{0.2}=82.50
+```
+
+**Step 3 — CVaR$`_{0.9}`$:** worst 10 %: $`\dfrac{0.05(120)+0.05(80)}{0.10}=\dfrac{6+4}{0.1}=100.00`$.
+
+**Step 4 — CVaR$`_{0.95}`$:** worst 5 %: exactly the cost 120 → $`120.00`$.
+
+**Reading.** CVaR rises with $`\alpha`$ from 82.50 to 120 (the maximum), and always exceeds the mean 40.75.
+
+</details>
+
+### Level C — research
+
+#### P14.6 — Prove WS ≤ RP ≤ EEV
+
+For the minimisation two-stage problem show (i) $`WS\le RP`$ and (ii) $`RP\le EEV`$.
+
+<details><summary><b>Show solution (proof, line by line)</b></summary>
+
+**Notation.** $`z(x,\xi)=c^\top x+Q(x,\xi)`$; $`RP=\min_x\mathbb E\,z(x,\xi)`$; $`WS=\mathbb E\min_xz(x,\xi)`$; $`\bar x`$ minimises $`z(x,\bar\xi)`$; $`EEV=\mathbb E\,z(\bar x,\xi)`$.
+
+**(i) WS ≤ RP.**
+
+1. For every $`\xi`$ and every $`x`$: $`\min_{x'}z(x',\xi)\le z(x,\xi)`$.
+2. Take expectations: $`WS=\mathbb E\min_{x'}z(x',\xi)\le\mathbb E\,z(x,\xi)`$ for **every** $`x`$.
+3. Minimise the right side over $`x`$: $`WS\le RP`$. ∎
+
+**(ii) RP ≤ EEV.**
+
+1. $`\bar x`$ is a feasible first-stage decision for the stochastic problem.
+2. Therefore $`RP=\min_x\mathbb E\,z(x,\xi)\le\mathbb E\,z(\bar x,\xi)=EEV`$. ∎
+
+**Consequences.** $`\text{EVPI}=RP-WS\ge0`$ and $`\text{VSS}=EEV-RP\ge0`$. Example 14.1: $`884\le978\le992`$ ✓.
+
+**Remark.** If $`z`$ is convex in $`\xi`$ then by Jensen $`z(\bar x,\bar\xi)\le\mathbb E z(\bar x,\xi)`$, so the deterministic value *underestimates* the cost of the mean-value plan — another reason not to trust the "average" model.
+
+</details>
+
+#### P14.7 — Derive the robust counterparts
+
+Show that for $`x\ge0`$: (a) the box $`\lvert u_j\rvert\le1`$ gives $`\bar a^\top x+\sum_j\hat a_j x_j\le b`$; (b) the ball $`\lVert u\rVert_2\le\Omega`$ gives $`\bar a^\top x+\Omega\lVert\hat a\circ x\rVert_2\le b`$.
+
+<details><summary><b>Show solution (proof, line by line)</b></summary>
+
+**Common step.** $`\max_{u\in\mathcal U}(\bar a+\hat a\circ u)^\top x=\bar a^\top x+\max_{u\in\mathcal U}u^\top w`$ with $`w=\hat a\circ x`$.
+
+**(a) Box.**
+
+1. $`u^\top w=\sum_ju_jw_j\le\sum_j|u_j||w_j|\le\sum_j|w_j|`$.
+2. Equality holds at $`u_j=\mathrm{sign}(w_j)`$, which lies in the box.
+3. So $`\max u^\top w=\lVert w\rVert_1=\sum_j\hat a_j|x_j|`$, which equals $`\sum_j\hat a_jx_j`$ for $`x\ge0`$. ∎
+
+**(b) Ball.**
+
+1. Cauchy–Schwarz: $`u^\top w\le\lVert u\rVert_2\lVert w\rVert_2\le\Omega\lVert w\rVert_2`$.
+2. Equality holds at $`u=\Omega\,w/\lVert w\rVert_2`$ (and any $`u`$ if $`w=0`$), which lies in the ball.
+3. So $`\max u^\top w=\Omega\lVert w\rVert_2`$. ∎
+
+**Budget set (sketch).** $`\max\{w^\top u:\ 0\le u_j\le1,\ \sum u_j\le\Gamma\}`$ is an LP; its dual is $`\min\Gamma z+\sum p_j`$ s.t. $`z+p_j\ge w_j`$, $`z,p\ge0`$. By strong duality (Chapter 4) the inner maximum can be replaced by the dual, which gives the LP counterpart of §4.6.
+
+**Check:** with $`\hat a=(0.6,0.5)`$ and $`x=(6.82,38.18)`$ the box worst case is $`3.6(6.82)+2.5(38.18)=120.0`$ ✓ (Example 14.3).
+
+</details>
+
+#### P14.8 — Experiment: SAA accuracy versus sample size
+
+Reproduce Example 14.4 and check the 1/√N and 1/N rates. Script: `build/build_ch14.py`.
+
+<details><summary><b>Show solution (design, measured results, conclusion)</b></summary>
+
+**Design.** Newsvendor with $`c=4`$, $`q=9`$, $`v=2`$, demand $`N(100,25^2)`$. For $`N\in\{10,30,100,300,1000,3000\}`$, 500 independent samples; the SAA solution is the sample quantile at the critical ratio 0.7143; the true expected cost $`G`$ is computed exactly with the normal loss function.
+
+**Results** (exact optimum $`x^*=114.15`$, $`G(x^*)=459.48`$)
+
+| sample size $`N`$ | mean $`\hat x_N`$ | std. dev. of $`\hat x_N`$ | mean cost gap $`G(\hat x_N)-G(x^*)`$ | 95th percentile of gap |
+|---|---|---|---|---|
+| 10 | 112.53 | 9.61 | 4.506 | 18.360 |
+| 30 | 113.74 | 6.14 | 1.778 | 6.957 |
+| 100 | 114.11 | 3.26 | 0.503 | 2.348 |
+| 300 | 114.04 | 1.91 | 0.174 | 0.626 |
+| 1000 | 114.16 | 1.00 | 0.047 | 0.195 |
+| 3000 | 114.05 | 0.61 | 0.018 | 0.069 |
+
+**Conclusion.**
+
+* The standard deviation of $`\hat x_N`$ falls by about $`\sqrt{10}`$ for each tenfold increase in $`N`$; the cost gap falls by about 10 — the parallel slopes in Figure 14.7.
+* The mean of $`\hat x_N`$ is slightly below $`x^*`$ for small $`N`$ (sample quantiles of a skewed estimate), but the effect disappears quickly.
+* **Caveat:** results are for a smooth one-dimensional problem; high-dimensional or integer first-stage problems converge more slowly.
+
+</details>
+
+#### P14.9 — Experiment: the price of robustness
+
+Sweep the budget $`\Gamma`$ for the data of Example 14.3 and record the profit and the probability of violating the uncertain row (coefficients uniform in the box, $`10^5`$ draws).
+
+<details><summary><b>Show solution (design, measured results, conclusion)</b></summary>
+
+**Design.** For $`\Gamma=0,0.1,\dots,2`$ solve the Bertsimas–Sim LP, then estimate the violation probability of the resulting plan by simulation.
+
+**Results**
+
+| Γ | profit | loss vs nominal | P(violation) % |
+|---|---|---|---|
+| 0.0 | 1650.0 | 0.0 % | 49.97 |
+| 0.4 | 1591.9 | 3.5 % | 30.23 |
+| 0.8 | 1551.0 | 6.0 % | 17.87 |
+| 1.2 | 1490.2 | 9.7 % | 7.95 |
+| 1.6 | 1437.2 | 12.9 % | 0.57 |
+| 2.0 | 1418.2 | 14.0 % | 0.00 |
+
+**Conclusion.**
+
+* Profit falls monotonically from 1650 ($`\Gamma=0`$) to 1418.2 ($`\Gamma=2`$, the box) — a loss of 14.0 %.
+* The violation probability collapses long before $`\Gamma`$ reaches 2: most of the protection comes from the first unit of $`\Gamma`$.
+* **Caveat:** with only two uncertain coefficients the effect of $`\Gamma`$ is coarse; the benefit of a budget grows with the number of uncertain coefficients (the bound behaves like $`e^{-\Gamma^2/2n}`$).
+
+</details>
+
+---
+
+## 10. References
+
+1. Birge, J. R., & Louveaux, F. (2011). *Introduction to Stochastic Programming* (2nd ed.). Springer. [[search catalogue]](https://openlibrary.org/search?q=Birge+Louveaux+Introduction+to+Stochastic+Programming)
+2. Shapiro, A., Dentcheva, D., & Ruszczyński, A. (2014). *Lectures on Stochastic Programming: Modeling and Theory* (2nd ed.). SIAM. [[search catalogue]](https://openlibrary.org/search?q=Shapiro+Dentcheva+Ruszczynski+Lectures+on+Stochastic+Programming)
+3. Ben-Tal, A., El Ghaoui, L., & Nemirovski, A. (2009). *Robust Optimization.* Princeton University Press. [[search catalogue]](https://openlibrary.org/search?q=Ben-Tal+El+Ghaoui+Nemirovski+Robust+Optimization)
+4. Dantzig, G. B. (1955). Linear programming under uncertainty. *Management Science, 1*(3–4), 197–206. [[search]](https://www.google.com/search?q=Dantzig+1955+Linear+programming+under+uncertainty)
+5. Charnes, A., & Cooper, W. W. (1959). Chance-constrained programming. *Management Science, 6*(1), 73–79. [[search]](https://www.google.com/search?q=Charnes+Cooper+1959+Chance-constrained+programming)
+6. Soyster, A. L. (1973). Convex programming with set-inclusive constraints and applications to inexact linear programming. *Operations Research, 21*(5), 1154–1157. [[DOI]](https://doi.org/10.1287/opre.21.5.1154)
+7. Ben-Tal, A., & Nemirovski, A. (1998). Robust convex optimization. *Mathematics of Operations Research, 23*(4), 769–805. [[DOI]](https://doi.org/10.1287/moor.23.4.769)
+8. Bertsimas, D., & Sim, M. (2004). The price of robustness. *Operations Research, 52*(1), 35–53. [[DOI]](https://doi.org/10.1287/opre.1030.0065)
+9. Bertsimas, D., Brown, D. B., & Caramanis, C. (2011). Theory and applications of robust optimization. *SIAM Review, 53*(3), 464–501. [[DOI]](https://doi.org/10.1137/080734510)
+10. Rockafellar, R. T., & Uryasev, S. (2000). Optimization of conditional value-at-risk. *Journal of Risk, 2*(3), 21–41. [[search]](https://www.google.com/search?q=Rockafellar+Uryasev+2000+Optimization+of+conditional+value-at-risk)
+11. Kleywegt, A. J., Shapiro, A., & Homem-de-Mello, T. (2002). The sample average approximation method for stochastic discrete optimization. *SIAM Journal on Optimization, 12*(2), 479–502. [[DOI]](https://doi.org/10.1137/S1052623499363220)
+12. Hillier, F. S., & Lieberman, G. J. (2015). *Introduction to Operations Research* — decision analysis chapter. [[search catalogue]](https://openlibrary.org/search?q=Hillier+Lieberman+Introduction+to+Operations+Research)
+13. Wikipedia: [Stochastic programming](https://en.wikipedia.org/wiki/Stochastic_programming) · [Robust optimization](https://en.wikipedia.org/wiki/Robust_optimization) · [Expected shortfall (CVaR)](https://en.wikipedia.org/wiki/Expected_shortfall) · [Newsvendor model](https://en.wikipedia.org/wiki/Newsvendor_model) · [Chance-constrained portfolio selection](https://en.wikipedia.org/wiki/Chance-constrained_portfolio_selection)
+14. Documentation: [`scipy.optimize.linprog`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html) · [Pyomo](https://www.pyomo.org/) · [CVXPY](https://www.cvxpy.org/)
+
+*Previous: [Chapter 13](Ch13-Nonlinear-Optimisation). Next: [Chapter 15 — Multiobjective Optimisation](Ch15-Multiobjective-Optimisation).*

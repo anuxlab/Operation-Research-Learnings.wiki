@@ -134,7 +134,15 @@
 
 </details>
 
-- 🚧 [14. Stochastic and Robust Optimisation](Ch14-Stochastic-and-Robust-Optimisation)
+<details><summary>✅ 14. Stochastic and Robust Optimisation</summary>
+
+- [Two-stage recourse, EVPI, VSS](Ch14-Stochastic-and-Robust-Optimisation#4-mathematical-formulation)
+- [Chance constraints & CVaR](Ch14-Stochastic-and-Robust-Optimisation#4-mathematical-formulation)
+- [Robust counterparts](Ch14-Stochastic-and-Robust-Optimisation#5-worked-numerical-examples)
+- [Code](Ch14-Stochastic-and-Robust-Optimisation#6-computational-implementation)
+- [Practice with solutions](Ch14-Stochastic-and-Robust-Optimisation#9-practice-problems)
+
+</details>
 - 🚧 [15. Multiobjective Optimisation](Ch15-Multiobjective-Optimisation)
 - 🚧 [16. Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics)
 
