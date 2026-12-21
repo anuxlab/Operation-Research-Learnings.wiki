@@ -1,0 +1,542 @@
+# Chapter 15 — Multiobjective Optimisation
+
+> **Level:** Postgraduate → research  
+> **Syllabus coverage:** Research extension — optimisation with several conflicting objectives (Pareto optimality, weighted-sum and ε-constraint methods, goal programming, compromise and lexicographic methods, a first look at evolutionary methods).  
+> **Prerequisites:** [Chapter 3](Ch03-Linear-Programming) (LP), [Chapter 4](Ch04-Simplex-Duality-Sensitivity) (duality), [Chapter 13](Ch13-Nonlinear-Optimisation) (convexity, portfolio QP)  
+> **Runnable code:** `code/mo_tools.py` (all solvers), `code/ch15_examples.py` · **Figures and tables:** `build/build_ch15.py`
+
+**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems](#9-practice-problems) · [10 References](#10-references)
+
+---
+
+## 1. Introduction
+
+Every model so far had **one** objective. Real decisions rarely do: a plant wants high profit *and* low emissions, an investor wants high return *and* low risk, a hospital wants short waiting times *and* low staffing cost. When objectives conflict, there is usually **no plan that is best for all of them at once**; the question changes from "what is optimal?" to "which trade-offs are worth making, and who decides?".
+
+This chapter gives the vocabulary (dominance, Pareto front, ideal and nadir points) and five ways of turning the vector problem into ordinary single-objective problems that Chapters 3–13 already know how to solve.
+
+| Method | Idea | You must supply | Typical weakness |
+|---|---|---|---|
+| **Weighted sum** | maximise $`w_1f_1+w_2f_2`$ | weights | cannot reach points on non-convex parts of the front; weights are not comparable across units |
+| **ε-constraint** | optimise one objective, bound the others | bounds $`\varepsilon_j`$ | many solves; a bad ε can be infeasible |
+| **Goal programming** | get as close as possible to stated targets | targets and penalties/priorities | result depends on the targets; may return a dominated plan |
+| **Compromise programming** | minimise a distance to the ideal point | norm $`p`$ and scaling | needs normalisation; a choice, not a discovery |
+| **Lexicographic** | satisfy objectives in strict priority order | a ranking | lower priorities may be ignored completely |
+
+The central message: **a multiobjective method does not "solve" the conflict — it either shows you the trade-off curve (Pareto front) or applies a stated preference to pick one point on it.** Make the preference explicit and defensible.
+
+## 2. Real-world applications
+
+* **Production planning:** profit versus labour hours, overtime or carbon emissions (Examples 15.1–15.2).
+* **Finance:** expected return versus risk (variance, CVaR) — the Markowitz frontier (Example 15.6, Chapter 13).
+* **Workforce scheduling:** cover demand, stay within budget, limit headcount — usually a goal-programming model (Example 15.4).
+* **Supply-chain design:** cost, service level and CO₂ of a network (Chapter 6–10 models with several objectives).
+* **Engineering design:** weight versus stiffness versus cost; solved with evolutionary methods such as NSGA-II ([Chapter 16](Ch16-Heuristics-Metaheuristics)).
+* **Public policy and health:** cost versus coverage versus equity in facility location and vaccination logistics.
+
+## 3. Visual explanation
+
+### 3.1 Two spaces
+
+A multiobjective problem lives in two spaces at once: **decision space** (the plans $`x`$) and **objective space** (the outcomes $`(f_1,f_2)`$). The feasible region is mapped by the objectives into a region of objective space; the part of its boundary facing the "better" direction is the **Pareto front**.
+
+![Figure 15.1](images/fig15_spaces.png)
+
+*Figure 15.1 — the workshop problem of Example 15.1. A linear map sends the quadrilateral O-B-C-D to the quadrilateral O′-B′-C′-D′. Only the two green edges are efficient; O is dominated by everything. The ideal point $`(90,120)`$ is not achievable.*
+
+### 3.2 Dominance
+
+Plan $`P`$ **dominates** plan $`Q`$ if $`P`$ is at least as good in every objective and strictly better in at least one. Dominated plans can be discarded without regret; the rest are the Pareto set.
+
+![Figure 15.2](images/fig15_dominance.png)
+
+*Figure 15.2 — eight plans, both objectives minimised. $`P_6`$ and $`P_7`$ are dominated (they lie in the red region of some other plan); the six green plans cannot be improved in one objective without worsening the other (Example 15.3).*
+
+## 4. Mathematical formulation
+
+### 4.1 The problem
+
+```math
+\min_{x\in X}\ F(x)=\bigl(f_1(x),\dots,f_k(x)\bigr)
+```
+
+Maximised objectives are handled by negation. In this chapter $`k=2`$ unless stated, and $`X`$ is a polyhedron $`\{x\ge0:Ax\le b\}`$ or a finite set.
+
+### 4.2 Dominance and Pareto optimality
+
+For minimisation, $`x`$ **dominates** $`y`$ ($`x\prec y`$) if $`f_j(x)\le f_j(y)`$ for all $`j`$ and $`f_j(x)<f_j(y)`$ for some $`j`$.
+
+* $`x^*`$ is **Pareto optimal** (efficient) if no $`x\in X`$ dominates it.
+* $`x^*`$ is **weakly Pareto optimal** if no $`x\in X`$ is strictly better in *all* objectives.
+* The **Pareto front** is the image $`F(x^*)`$ of the efficient set.
+* A Pareto point is **supported** if it minimises some strictly positive weighted sum, and **unsupported** otherwise (it lies in a "dent" of the front).
+
+### 4.3 Ideal and nadir points
+
+```math
+f_j^{\text{ideal}}=\min_{x\in X}f_j(x),\qquad
+f_j^{\text{nadir}}=\max_{x\in X_E}f_j(x)\quad(X_E=\text{efficient set})
+```
+
+The ideal point is usually unattainable; the nadir point gives the worst value of each objective *among efficient plans* and is used to normalise scales. **Pitfall:** the nadir estimated from a payoff table (value of $`f_j`$ at the optimum of each other objective) is only reliable for $`k=2`$ with unique optima; with ties or $`k\ge3`$ it can be badly wrong (Problem P15.6).
+
+### 4.4 Weighted-sum method
+
+```math
+\min_{x\in X}\ \sum_{j}w_jf_j(x),\qquad w_j>0
+```
+
+**Theorem 1.** If $`w>0`$, every optimal solution of the weighted-sum problem is Pareto optimal (proof: Problem P15.7).
+
+**Theorem 2 (converse).** If $`X`$ is convex and every $`f_j`$ is convex, every Pareto optimal point is optimal for some $`w\ge0`$, $`w\ne0`$. Without convexity the converse fails: the unsupported points of Example 15.3 and the whole front of Figure 15.5 are never found.
+
+For an LP the optimum is always a vertex, so a weight sweep finds only **vertices**: points in the interior of an efficient edge appear only for the single weight at which the two end vertices tie.
+
+### 4.5 ε-constraint method
+
+```math
+\min_{x\in X}\ f_k(x)\quad\text{s.t.}\quad f_j(x)\le\varepsilon_j\ \ (j\ne k)
+```
+
+**Theorem 3.** An optimal solution is weakly Pareto optimal; it is Pareto optimal if it is the unique optimum, or if all $`\varepsilon`$-constraints are binding (Problem P15.7). Varying $`\varepsilon`$ traces the front **including non-convex parts**. The multiplier $`\lambda_j`$ of the constraint $`f_j\le\varepsilon_j`$ is the **trade-off rate**: $`\lambda_j=-\partial f_k^*/\partial\varepsilon_j`$ (the shadow price of Chapter 4, now read as "price of a unit of the other objective").
+
+### 4.6 Goal programming
+
+Choose a target $`t_i`$ for each criterion $`g_i(x)`$ and write
+
+```math
+g_i(x)+d_i^--d_i^+=t_i,\qquad d_i^-,d_i^+\ge0
+```
+
+$`d_i^-`$ is the shortfall, $`d_i^+`$ the excess. Penalise only the **unwanted** deviation: $`d_i^-`$ for a "$`\ge`$" goal, $`d_i^+`$ for a "$`\le`$" goal, both for "$`=`$".
+
+* **Weighted GP:** $`\min\sum_iw_i\,(\text{unwanted }d_i)`$ — one LP; weights also fix units.
+* **Preemptive (lexicographic) GP:** goals are grouped in priority levels $`P_1\succ P_2\succ\cdots`$; minimise the deviations of $`P_1`$, freeze that value as a constraint, then minimise $`P_2`$, and so on.
+
+A goal-programming solution is **not guaranteed Pareto optimal** with respect to the original objectives (once a goal is met, surplus is not rewarded); add a small reward for exceeding goals if that matters.
+
+### 4.7 Compromise programming
+
+With normalised shortfalls $`s_j(x)=\dfrac{f_j^{\text{ideal}}-f_j(x)}{f_j^{\text{ideal}}-f_j^{\text{nadir}}}\in[0,1]`$ (for maximised objectives):
+
+```math
+\min_{x\in X}\ L_p(x)=\Bigl(\sum_js_j(x)^p\Bigr)^{1/p},\quad p\in\{1,2,\infty\}
+```
+
+$`p=1`$ is a weighted sum (an LP, vertex solution); $`p=\infty`$ minimises the *largest* shortfall (the "balanced" plan, an LP with one extra variable $`t\ge s_j`$); $`p=2`$ is a QP.
+
+### 4.8 Lexicographic optimisation
+
+Optimise $`f_{(1)}`$, add the constraint $`f_{(1)}\ge f_{(1)}^*`$, optimise $`f_{(2)}`$, and so on. It is preemptive goal programming with zero targets for the unattainable ideal.
+
+### 4.9 Evolutionary methods (preview)
+
+Population-based methods such as **NSGA-II** keep a whole set of plans and need no scalarisation. Two ingredients:
+
+1. **Non-dominated sorting:** front 1 = non-dominated plans, front 2 = non-dominated after removing front 1, and so on; lower rank is better.
+2. **Crowding distance** within a front: for each objective sort the plans and add $`(f_j^{\text{next}}-f_j^{\text{prev}})/(f_j^{\max}-f_j^{\min})`$; boundary plans get $`\infty`$. Larger is better — it spreads the population along the front.
+
+Both are computed by hand in Example 15.3; the full algorithm (selection, crossover, mutation) is in [Chapter 16](Ch16-Heuristics-Metaheuristics).
+
+### 4.10 Choosing a method
+
+| Situation | Suggested method |
+|---|---|
+| Convex problem, want the whole trade-off curve | weighted-sum sweep, or ε-constraint |
+| Non-convex, integer or non-linear problem | **ε-constraint** (weights miss points) |
+| Decision-maker has targets or budgets | goal programming |
+| Need one balanced answer, no preferences yet | compromise programming ($`L_\infty`$ after normalisation) |
+| Strict ranking of objectives | lexicographic |
+| Black-box, many objectives | NSGA-II or similar |
+
+## 5. Worked numerical examples
+
+> **The workshop problem (Examples 15.1, 15.2, 15.5).** A workshop makes $`x_1`$ tables and $`x_2`$ stools. Wood limits $`x_1+x_2\le40`$, machine hours limit $`2x_1+x_2\le60`$. Objective 1 is **profit** $`f_1=3x_1+x_2`$ (₹ '000); objective 2 is **employment** $`f_2=x_1+3x_2`$ (worker-days, stools are labour-intensive). Both are maximised.
+
+### Example 15.1 — Efficient set, ideal and nadir points, weighted-sum sweep
+
+**Step 1 — Vertices and their images.** Intersect the constraint lines:
+
+{{EX151_VERT}}
+
+**Step 2 — Which vertices are efficient?** O is dominated by every other vertex. B, C, D are not dominated by any other vertex, and on each edge B–C and C–D profit and employment trade off (one rises only if the other falls). So the efficient set is the **path B → C → D** (green in Figure 15.1). A check with 50 000 random feasible points found none above the claimed front.
+
+**Step 3 — Ideal and nadir.** Optimising each objective alone gives the payoff table: maximum profit at B gives $`(90,30)`$; maximum employment at D gives $`(40,120)`$. Ideal $`=(90,120)`$; nadir over the efficient set $`=(40,30)`$. The ideal point is not attainable: no plan has both 90 and 120.
+
+**Step 4 — Weighted sum.** Maximise $`w_1f_1+w_2f_2`$ with $`w_2=1-w_1`$ and compare vertices:
+
+```math
+\begin{aligned}
+B\ \text{vs}\ C:&\ 90w_1+30w_2\ge80w_1+80w_2\iff w_1\ge5w_2\iff w_1\ge\tfrac56\\
+C\ \text{vs}\ D:&\ 80w_1+80w_2\ge40w_1+120w_2\iff w_1\ge w_2\iff w_1\ge\tfrac12
+\end{aligned}
+```
+
+So B wins for $`w_1>5/6`$, C for $`\tfrac12<w_1<\tfrac56`$, D for $`w_1<\tfrac12`$ (Figure 15.3). Solver check:
+
+{{EX151_WS}}
+
+![Figure 15.3](images/fig15_weighted.png)
+
+*Figure 15.3 — a line of slope $`-w_1/w_2`$ is slid outwards; the last point it touches is the answer. Only the three vertices ever win; the points in the middle of the edges (for example $`x=(24,12)`$) are efficient but are reached only at the single tie weights $`w_1=\tfrac12,\tfrac56`$.*
+
+**Conclusion.** The weighted sum finds the three corner plans. Which one you get depends on the weights **and on the units** of $`f_1`$ and $`f_2`$ (Problem P15.9).
+
+### Example 15.2 — ε-constraint: the whole front, and the price of a trade-off
+
+Maximise profit subject to employment at least $`\varepsilon`$: add $`x_1+3x_2\ge\varepsilon`$.
+
+**Step 1 — Sweep ε.**
+
+{{EX152_TAB}}
+
+On the edge B–C ($`30\le\varepsilon\le80`$): $`f_1=90-\dfrac{\varepsilon-30}{5}`$; on C–D ($`80\le\varepsilon\le120`$): $`f_1=160-\varepsilon`$. All solutions of the table lie on these lines, including the interior points $`(26,8),(24,12),(10,30)`$ that no weighted sum can produce.
+
+![Figure 15.4](images/fig15_eps.png)
+
+*Figure 15.4 — each ε is a horizontal cut; the highest-profit feasible plan on or above the cut is a Pareto point.*
+
+**Step 2 — The trade-off rate.** Differentiating the formulas gives $`-\dfrac{df_1}{d\varepsilon}=\dfrac15`$ on B–C and $`1`$ on C–D. In money terms: **one more worker-day costs ₹200 of profit while $`\varepsilon<80`$, but ₹1 000 once $`\varepsilon>80`$.** The kink at C is where employment becomes expensive. The same numbers are the dual values of the ε-constraint (checked with the LP solver).
+
+**Step 3 — By hand (one ε).**
+
+![Handwritten card — ε-constraint](images/fig15_card_eps.png)
+
+*Handwritten card for $`\varepsilon=60`$: guess the binding constraints, solve the pair, check the other constraint, read the objectives, and cross-check with the trade-off rate.*
+
+**Lexicographic variant.** Maximising $`f_1`$ first gives B $`=(90,30)`$ uniquely, so the second objective changes nothing; maximising $`f_2`$ first gives D $`=(40,120)`$. Lexicographic optimisation just returns the two ends of the front.
+
+### Example 15.3 — A non-convex discrete set, unsupported points and NSGA-II sorting
+
+Eight candidate plans, **both objectives minimised**:
+
+{{EX153_PTS}}
+
+**Step 1 — Dominance.** $`P_6=(3,8)`$ is dominated by $`P_2=(2,6)`$; $`P_7=(6,6)`$ is dominated by $`P_2`$, $`P_3`$, $`P_4`$. The other six are Pareto optimal.
+
+**Step 2 — Which Pareto points can a weighted sum reach?** Only plans on the **lower convex hull**. $`P_3=(4,5)`$ lies above the segment $`P_2P_4`$ (the segment has slope $`-1`$, so at $`f_1=4`$ it is at $`f_2=6-2=4<5`$) and $`P_5=(8,2)`$ lies above $`P_4P_8`$ (slope $`-\tfrac12`$, so at $`f_1=8`$ it is at $`3-1.5=1.5<2`$). No positive weight ever selects them (a sweep of 20 000 weight angles confirms). They are Pareto optimal and **unsupported**; an ε-constraint solve (minimise $`f_1`$ subject to $`f_2\le5`$) finds $`P_3`$ immediately.
+
+**Step 3 — NSGA-II ranking.** Front 1 is the six non-dominated plans, front 2 is $`\{P_6,P_7\}`$. Crowding distances inside front 1 (sorted lists: by $`f_1`$: $`P_1,P_2,P_3,P_4,P_5,P_8`$, range 8; by $`f_2`$: $`P_8,P_5,P_4,P_3,P_2,P_1`$, range 9):
+
+{{EX153_CD}}
+
+For $`P_2`$: $`\dfrac{4-1}{8}+\dfrac{10-5}{9}=0.375+0.556=0.931`$. A selection step keeps lower rank first and, within a rank, the larger crowding distance — so $`P_1`$ and $`P_8`$ (the ends) and then $`P_2`$ are preferred over the crowded $`P_3`$.
+
+### Example 15.4 — Goal programming: staffing a call centre
+
+A centre staffs a day with **full-time agents** $`x_1`$ (8 h, ₹900/day) and **part-time agents** $`x_2`$ (4 h, ₹400/day). At most 40 part-timers are available (hard limit). Management's goals, in decreasing urgency:
+
+1. **Coverage:** at least 160 agent-hours: $`8x_1+4x_2\ge160`$;
+2. **Budget:** at most ₹15 000 per day: $`900x_1+400x_2\le15\,000`$;
+3. **Seats:** at most 28 agents: $`x_1+x_2\le28`$.
+
+**Step 1 — Deviation form.**
+
+```math
+\begin{aligned}
+8x_1+4x_2+d_1^--d_1^+&=160 &&\text{(penalise }d_1^-)\\
+900x_1+400x_2+d_2^--d_2^+&=15000 &&\text{(penalise }d_2^+)\\
+x_1+x_2+d_3^--d_3^+&=28 &&\text{(penalise }d_3^+)
+\end{aligned}
+```
+
+**Step 2 — Preemptive solution.** Goal 1 can be met exactly. On the line $`8x_1+4x_2=160`$, $`x_1=20-x_2/2`$, so cost $`=18\,000-50x_2`$ and agents $`=20+x_2/2`$. Goal 2 pushes $`x_2`$ up to its hard limit 40: cost ₹16 000, over budget by 1 000 (even the cheapest way of getting 160 hours exceeds ₹15 000). With $`x=(0,40)`$ fixed, goal 3 is missed by $`40-28=12`$ agents.
+
+![Handwritten card — goal programming](images/fig15_card_gp.png)
+
+*Handwritten card: deviation variables and the three priority levels in order.*
+
+**Step 3 — Weighted solution depends on the weights.** Along the hours line the penalty is $`0.01\,(\text{over-cost})+w_3\,(\text{over-staff})`$; its slope on $`16\le x_2\le40`$ is $`-0.5+w_3/2`$, so $`w_3<1`$ prefers 40 part-timers, $`w_3>1`$ prefers 16, and $`w_3=1`$ is a tie.
+
+{{EX154_TAB}}
+
+![Figure 15.6](images/fig15_gp.png)
+
+*Figure 15.6 — goals as lines. The plans of the table lie where goal 1 holds exactly; the two plans differ in which goal is violated.*
+
+**Conclusion.** The answer is a statement about **priorities**, not just numbers: strict priorities give $`(0,40)`$ (cheapest but 12 seats over), and a weight of $`w_3>1`$ on seats buys $`(12,16)`$ for ₹1 200 more.
+
+### Example 15.5 — Compromise programming on the workshop problem
+
+Use the ideal point $`(90,120)`$ and normalise with the efficient ranges $`90-40=50`$ and $`120-30=90`$.
+
+**Step 1 — $`L_1`$.** Minimise $`\dfrac{90-f_1}{50}+\dfrac{120-f_2}{90}`$, i.e. maximise $`\dfrac{f_1}{50}+\dfrac{f_2}{90}`$: a weighted sum with $`w_1=\dfrac{1/50}{1/50+1/90}=0.643`$ which lies in $`(\tfrac12,\tfrac56)`$, so the vertex **C = (20, 20)** wins.
+
+**Step 2 — $`L_\infty`$.** Equalise the two normalised shortfalls on the edge C–D, where $`f_1+f_2=160`$:
+
+```math
+\frac{90-f_1}{50}=\frac{120-(160-f_1)}{90}=\frac{f_1-40}{90}\ \Rightarrow\ 8100-90f_1=50f_1-2000\ \Rightarrow\ f_1=\frac{10100}{140}=72.14
+```
+
+**Step 3 — $`L_2`$.** On the edge C–D write $`f=(80-40\mu,\,80+40\mu)`$ and minimise $`\left(\dfrac{10+40\mu}{50}\right)^2+\left(\dfrac{40-40\mu}{90}\right)^2`$; setting the derivative to zero gives $`\mu=\dfrac{19\,000}{424\,000}=0.0448`$, i.e. $`x=(19.10,20.90)`$.
+
+{{EX155_TAB}}
+
+![Figure 15.7](images/fig15_compromise.png)
+
+*Figure 15.7 — the three norms give three different "compromises". All lie on the front; the preference lies in the choice of norm.*
+
+### Example 15.6 — Case study: risk versus return of a three-fund portfolio
+
+Use the Chapter 13 funds: expected returns 11 %, 15 %, 7 %; volatilities 16 %, 25 %, 14 %; correlations index–mid-cap 0.7, index–gold 0.1, mid-cap–gold 0.05; fully invested, no short sales. Objectives: **maximise return** $`\mu^\top x`$, **minimise risk** $`\sqrt{x^\top\Sigma x}`$.
+
+**Method.** ε-constraint on return: for each target $`r`$, solve the convex QP $`\min x^\top\Sigma x`$ s.t. $`\mu^\top x\ge r`$, $`\mathbf 1^\top x=1`$, $`x\ge0`$ (KKT conditions of Chapter 13 apply, the front is convex so a weighted sum would also work).
+
+{{EX156_TAB}}
+
+![Figure 15.8](images/fig15_portfolio.png)
+
+*Figure 15.8 — the efficient frontier. 20 000 random portfolios all lie on or inside it (cross-check of the QP results).*
+
+**Interpretation.**
+
+* Holding only the index fund gives 11 % return at 16 % risk; the efficient mix with the same return has risk **{{P11_SD}} %**: the same return for less risk.
+* The gold fund alone (7 %, 14 %) is dominated by the minimum-risk portfolio (return {{GMV_RET}} %, risk {{GMV_SD}} %): that portfolio has **higher return and lower risk**. Efficient portfolios exist only for return $`\ge`$ {{GMV_RET}} %.
+* Above 13 % each extra percentage point of return costs several points of risk (the front steepens towards the all-mid-cap end).
+
+## 6. Computational implementation
+
+**Python (SciPy/HiGHS)** — `code/mo_tools.py`, `code/ch15_examples.py`
+
+```python
+import numpy as np
+from mo_tools import (weighted_sum_lp, eps_constraint_lp, payoff_table, lexicographic_lp,
+                      goal_programming, compromise_lp, pareto_filter, nondominated_sort, crowding_distance)
+
+C = np.array([[3, 1], [1, 3.]]); A = np.array([[1, 1], [2, 1.]]); b = np.array([40, 60.])   # maximise both objectives
+x, f = weighted_sum_lp(C, A, b, [0.8, 0.2])             # -> x=(20,20), f=(80,80)
+x, f = eps_constraint_lp(C, A, b, 0, {1: 60})           # max f1 s.t. f2>=60 -> x=(24,12), f=(84,60)
+print(payoff_table(C, A, b))                             # rows: optimum of f1, then of f2
+
+# goal programming (call-centre example): goals as rows, targets, which deviation is unwanted
+Ag = [[8, 4], [900, 400], [1, 1]]; tg = [160, 15000, 28]; sense = [">=", "<=", "<="]
+x, dminus, dplus = goal_programming(Ag, tg, sense, [[0, 1]], [40], priorities=[[0], [1], [2]])   # preemptive
+x, dminus, dplus = goal_programming(Ag, tg, sense, [[0, 1]], [40], weights=[10, .01, 2])          # weighted
+
+P = [(1, 10), (2, 6), (4, 5), (5, 3), (8, 2), (3, 8), (6, 6), (9, 1)]
+fronts = nondominated_sort(P)                            # NSGA-II ranking
+```
+
+**Verified output** (`python code/ch15_examples.py`):
+
+```
+{{VERIFIED}}
+```
+
+**Other tools.** [pymoo](https://pymoo.org/) (NSGA-II/III and many other evolutionary algorithms with test problems), [Platypus](https://platypus.readthedocs.io/), [DEAP](https://deap.readthedocs.io/) and [Pyomo](https://www.pyomo.org/) for scalarised MILPs; commercial solvers (Gurobi, CPLEX) offer built-in multi-objective modes with lexicographic and blended objectives. These were not run in the build environment; the chapter's numbers come from SciPy only.
+
+---
+
+## 7. Interpretation
+
+* **The front is the answer; a point on it is a decision.** Presenting the whole front (Figures 15.1, 15.8) lets decision-makers see where a small sacrifice buys a big gain — the "knee" — instead of arguing about weights in the abstract.
+* **Trade-off rates are shadow prices of the second objective.** ₹200 versus ₹1 000 per worker-day (Example 15.2) is exactly the kind of number a manager can judge.
+* **Weights are not importance in the everyday sense.** They convert units; doubling a weight and doubling the unit of the objective are the same thing (Problem P15.9).
+* **Goals encode satisficing.** Once the target is reached, further improvement is worth nothing — which is realistic for budgets and service levels, and unrealistic for profit.
+* **Method choice is itself a modelling choice** (Section 4.10): on a non-convex front the weighted sum silently omits good plans.
+
+## 8. Limitations
+
+* The Pareto set can be **very large** (continuous problems) or **very hard to compute** (integer problems: unsupported points need ε-constraint MILPs, one per point).
+* With **three or more objectives** the front is a surface; visualisation, nadir estimation and coverage all become harder (the payoff-table nadir can be wrong, Problem P15.6).
+* **Normalisation** (ideal/nadir ranges) changes the compromise and weighted-sum answers; the numbers above use efficient ranges, which depend on the nadir estimate.
+* Goal programming may return a plan **dominated** in the original objectives; check it.
+* Evolutionary methods give approximate fronts without optimality guarantees and with several tuning parameters ([Chapter 16](Ch16-Heuristics-Metaheuristics)).
+* Preferences of real decision-makers are vague and change after seeing results; **interactive** methods (reference-point, NIMBUS) are the research answer and are not covered here.
+
+---
+
+## 9. Practice problems
+
+> Each problem is followed immediately by its complete solution — try it first, then open **Show solution**.
+
+### Level A — classroom
+
+#### P15.1 — Dominance
+
+Six plans, both objectives minimised: $`(3,7),(4,4),(6,2),(5,5),(2,9),(7,3)`$. Find the non-dominated ones.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Compare each plan with all others.**
+
+* $`(5,5)`$ is dominated by $`(4,4)`$ (better in both).
+* $`(7,3)`$ is dominated by $`(6,2)`$ (better in both).
+* $`(3,7)`$: dominated only if some plan has $`f_1\le3`$ and $`f_2\le7`$: $`(2,9)`$ has $`f_2=9>7`$; none. Non-dominated.
+* $`(4,4)`$, $`(6,2)`$, $`(2,9)`$: no plan is at least as good in both coordinates. Non-dominated.
+
+**Answer:** {{P151_ND}}. **Check** by sorting on $`f_1`$: $`f_2`$ must strictly decrease along the front: $`(2,9),(3,7),(4,4),(6,2)`$ ✓.
+
+</details>
+
+#### P15.2 — Weighted sum on a small LP
+
+Maximise $`f_1=2x_1+x_2`$ and $`f_2=x_1+2x_2`$ subject to $`x_1+x_2\le8`$, $`x_1\le6`$, $`x_2\le6`$, $`x\ge0`$. (a) List the vertices and their images, (b) find ideal and nadir points, (c) solve the weighted sum with $`w=(0.7,0.3)`$.
+
+<details><summary><b>Show solution</b></summary>
+
+**(a)** Vertices $`\to`$ $`(f_1,f_2)`$: {{P152_VERT}}.
+
+**(b)** Efficient vertices are $`(2,6)\to(10,14)`$ and $`(6,2)\to(14,10)`$ (they lie on the edge $`x_1+x_2=8`$, where $`f_1+f_2=24`$). Payoff table: {{P152_PAY}}.
+
+**(c)** Value $`0.7f_1+0.3f_2`$ at $`(2,6)`$: $`7+4.2=11.2`$; at $`(6,2)`$: $`9.8+3=12.8`$; others are smaller. The optimum is $`x=`$ {{P152_W55}}.
+
+**Check:** with equal weights both efficient vertices tie ($`12`$ each), so the whole edge between them is optimal.
+
+</details>
+
+#### P15.3 — ε-constraint on the same LP
+
+Maximise $`f_1`$ subject to $`f_2\ge12`$ in P15.2.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Identify the efficient edge.** On $`x_1+x_2=8`$ we have $`x_2=8-x_1`$, so $`f_1=2x_1+x_2=x_1+8`$ and $`f_2=x_1+2x_2=16-x_1`$.
+
+**Step 2 — Impose $`f_2\ge12`$.** $`16-x_1\ge12\Rightarrow x_1\le4`$, and profit $`x_1+8`$ is largest at $`x_1=4`$, $`x_2=4`$.
+
+**Answer:** $`x=`$ {{P153_X}}, $`(f_1,f_2)=`$ {{P153_F}}. This point is the midpoint of the efficient edge, **not a vertex**: no weighted sum other than the tie weight $`w=(\tfrac12,\tfrac12)`$ produces it.
+
+**Check:** $`f_2=4+8=12`$ ✓ binding, $`x_1+x_2=8`$ ✓ binding.
+
+</details>
+
+### Level B — examination
+
+#### P15.4 — Preemptive goal programming and the order of priorities
+
+Goals: G1: $`2x_1+x_2\ge12`$, G2: $`x_1+3x_2\le9`$, G3: $`x_1+x_2\le5`$; hard limits $`x_1\le4`$, $`x_2\le6`$. Solve with priorities (a) G1 ≻ G2 ≻ G3, (b) G2 ≻ G1 ≻ G3, (c) G3 ≻ G2 ≻ G1.
+
+<details><summary><b>Show solution</b></summary>
+
+Penalised deviations: $`d_1^-`$ (G1), $`d_2^+`$ (G2), $`d_3^+`$ (G3).
+
+**(a) G1 first.** $`d_1^-=0`$ is attainable (for example $`x=(4,4)`$), so require $`2x_1+x_2\ge12`$, i.e. $`x_2\ge12-2x_1`$. Then $`x_1+3x_2\ge x_1+36-6x_1=36-5x_1\ge16`$ for $`x_1\le4`$, minimum at $`x_1=4`$: $`d_2^+=16-9=7`$. Then heads $`=8`$, $`d_3^+=3`$. Result: {{P154_A}}.
+
+**(b) G2 first.** $`d_2^+=0`$ is attainable (the origin). Keep $`x_1+3x_2\le9`$ and minimise the shortfall of $`2x_1+x_2`$: take $`x_1=4`$, $`x_2=\tfrac53`$, so hours $`=9\tfrac23`$, $`d_1^-=\tfrac73`$; then $`d_3^+=\tfrac23`$. Result: {{P154_B}}.
+
+**(c) G3 first.** $`x_1+x_2\le5`$ is attainable; with it keep G2 and maximise $`2x_1+x_2`$: $`x=(4,1)`$, hours 9, $`d_1^-=3`$; $`d_2^+=0`$. Result: {{P154_C}}.
+
+**Conclusion:** the three priority orders give **three different plans** — in (a) G1 is perfect but G2 and G3 are violated; in (c) only G1 is violated. The ranking is the real decision.
+
+</details>
+
+#### P15.5 — Does normalisation change the compromise?
+
+For the workshop problem compute the $`L_\infty`$ compromise point to the ideal $`(90,120)`$ **without** normalising, and compare with Example 15.5.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Equalise the plain shortfalls** on the edge C–D ($`f_1+f_2=160`$): $`90-f_1=120-f_2=120-(160-f_1)=f_1-40`$, so $`f_1=65`$, $`f_2=95`$, $`x=`$ {{P155_INF_UNN_X}}, giving the point {{P155_INF_UNN}} (both shortfalls equal 25).
+
+**Step 2 — Compare.** With normalisation (ranges 50 and 90) the compromise was $`(72.14,87.86)`$. The un-normalised point treats one profit unit and one worker-day as equally important, although the profit range (50) is much smaller than the employment range (90); it therefore sacrifices more profit.
+
+**Conclusion:** both points are Pareto optimal; the **normalisation is a preference**, and must be stated.
+
+</details>
+
+#### P15.6 — Lexicographic optimisation and the nadir pitfall
+
+Maximise $`f_1=x_1+x_2`$ and $`f_2=x_1`$ subject to $`x_1+x_2\le6`$, $`x_1\le4`$, $`x\ge0`$. (a) Solve lexicographically with $`f_1`$ first. (b) A payoff table takes the optimum of $`f_1`$ returned by a solver, $`x=(0,6)`$. What nadir does it suggest for $`f_2`$? Is it right?
+
+<details><summary><b>Show solution</b></summary>
+
+**(a)** Vertices $`\to`$ $`(f_1,f_2)`$: {{P156_V}}. The maximum of $`f_1`$ is 6 on the whole edge $`x_1+x_2=6`$ ($`0\le x_1\le4`$) — alternative optima. Fixing $`f_1\ge6`$ and maximising $`f_2`$ gives $`x_1=4`$: $`x=`$ {{P156_LEX}}.
+
+**(b)** The solver may return $`(0,6)`$ with payoff row {{P156_PAY}}, so the payoff-table nadir for $`f_2`$ would be $`0`$.
+
+**But** $`(4,2)\to(6,4)`$ **dominates** every other point: the efficient set is the single point $`(6,4)`$, so the true nadir equals the ideal: $`f_2^{\text{nadir}}=4`$. The payoff-table estimate 0 is wrong because $`(0,6)`$ is only **weakly** Pareto optimal.
+
+**Lesson:** break ties lexicographically before reading a payoff table; otherwise the nadir (and any normalisation based on it) is unreliable.
+
+</details>
+
+### Level C — research
+
+#### P15.7 — Prove the weighted-sum and ε-constraint theorems
+
+(a) If $`w>0`$ and $`x^*`$ minimises $`\sum w_jf_j`$ over $`X`$, then $`x^*`$ is Pareto optimal. (b) If $`x^*`$ solves $`\min f_k`$ s.t. $`f_j\le\varepsilon_j`$ ($`j\ne k`$), $`x\in X`$, then $`x^*`$ is weakly Pareto optimal; if the solution is unique it is Pareto optimal.
+
+<details><summary><b>Show solution (proof, line by line)</b></summary>
+
+**(a)** Suppose $`x^*`$ is not Pareto optimal. Then some $`x\in X`$ has $`f_j(x)\le f_j(x^*)`$ for all $`j`$ and $`f_i(x)<f_i(x^*)`$ for some $`i`$. Because every $`w_j>0`$,
+
+```math
+\sum_jw_jf_j(x)<\sum_jw_jf_j(x^*)
+```
+
+(each term is $`\le`$, and the $`i`$-th is strictly $`<`$ with $`w_i>0`$). This contradicts the optimality of $`x^*`$. $`\blacksquare`$ (If some $`w_j=0`$ the strict inequality is lost: the result is only weak Pareto optimality.)
+
+**(b), weak part.** Suppose $`x^*`$ is not weakly Pareto optimal: some $`x\in X`$ has $`f_j(x)<f_j(x^*)`$ for **all** $`j`$. Then $`f_j(x)<f_j(x^*)\le\varepsilon_j`$ for $`j\ne k`$, so $`x`$ is feasible for the ε-problem, and $`f_k(x)<f_k(x^*)`$ contradicts optimality. $`\blacksquare`$
+
+**(b), unique part.** Suppose $`x\ne x^*`$ dominates $`x^*`$: $`f_j(x)\le f_j(x^*)\le\varepsilon_j`$ for $`j\ne k`$ and $`f_k(x)\le f_k(x^*)`$. Then $`x`$ is feasible and at least as good, so it is also optimal; uniqueness forces $`x=x^*`$, a contradiction. $`\blacksquare`$
+
+**Why the weak part is sharp:** in P15.6 the point $`(0,6)`$ is optimal for "$`\max f_1`$ s.t. $`f_2\ge0`$" but is dominated by $`(4,2)`$ — optimal yet only weakly Pareto.
+
+**Remark.** The converse of (a) needs convexity (Theorem 2); the converse of (b) holds without convexity: *every* Pareto point solves an ε-problem with $`\varepsilon_j=f_j(x^*)`$ — which is why the ε-constraint method reaches unsupported points.
+
+</details>
+
+#### P15.8 — Experiment: coverage of weighted-sum versus ε-constraint
+
+Compare the two methods on a convex front $`f_2=1-\sqrt{f_1}`$ and a non-convex front $`f_2=1-f_1^2`$, $`f_1\in[0,1]`$, both minimised, using $`N=11,21,51`$ runs each. Measure the number of distinct points found and the **hypervolume** (area dominated by the points, reference point $`(1,1)`$; exact values $`\tfrac23`$ and $`\tfrac13`$).
+
+<details><summary><b>Show solution (design, measured results, conclusion)</b></summary>
+
+**Design.** Weighted sum: for each $`w`$ in a uniform grid of $`N`$ values on $`[0,1]`$ minimise $`wf_1+(1-w)f_2`$ over a 100 001-point grid in $`x`$. ε-constraint: for each $`\varepsilon`$ in a uniform grid of $`N`$ values minimise $`f_2`$ s.t. $`f_1\le\varepsilon`$. Hypervolume of a point set: sort by $`f_1`$, sum the rectangles $`(f_1^{\text{next}}-f_1)(1-f_2)`$. Deterministic (no randomness) — `build/build_ch15.py`.
+
+**Measured results.**
+
+{{P158_TAB}}
+
+![Figure 15.9](images/fig15_coverage.png)
+
+**Analysis.**
+
+* **Non-convex front:** $`wx+(1-w)(1-x^2)`$ is concave in $`x`$, so its minimum is at an endpoint for every $`w`$: only 2 distinct points and hypervolume 0, however many weights are used. The ε-constraint method returns exactly $`N`$ distinct, evenly spread points.
+* **Convex front:** the weighted sum finds only 8, 15, 35 points for 11, 21, 51 weights — uniform weights do **not** give uniform points (every weight $`w<\tfrac13`$ lands on the same endpoint, since $`\sqrt{x^*}=\tfrac{1-w}{2w}\ge1`$ there), so it covers the front less well than ε-constraint at equal effort.
+* ε-constraint is better at every $`N`$, but needs a bounded range for $`f_1`$ and one solve per point; cost is the same as for the weighted sum.
+
+**Conclusion.** Use ε-constraint (or an adaptive weight scheme) when convexity is unknown; the weighted sum is a convex-case tool. Limitation: two analytic test fronts, one dimension of decision variable.
+
+</details>
+
+#### P15.9 — Experiment: the weighted sum depends on units, the others do not
+
+Rescale the second objective of the workshop problem to $`f_2=s(x_1+3x_2)`$ for $`s\in\{0.01,0.1,0.5,2,10,100\}`$ (for example measuring employment in different units). Record the equal-weight weighted-sum plan, the normalised $`L_\infty`$ compromise, and the ε-constraint plan with $`\varepsilon=60s`$.
+
+<details><summary><b>Show solution (design, measured results, conclusion)</b></summary>
+
+**Design.** For each $`s`$ rebuild $`C`$, recompute ideal and nadir from the payoff table, and solve the three problems (deterministic, `build/build_ch15.py`).
+
+**Measured results.**
+
+{{P159_TAB}}
+
+**Analysis.**
+
+* The equal-weight plan **jumps** between vertices B, C and D as $`s`$ grows: with $`s=0.5`$ it picks $`C=(20,20)`$; with $`s\ge2`$ it picks $`D=(0,40)`$. Nothing about the problem changed except a unit.
+* The normalised $`L_\infty`$ compromise and the ε-constraint plan are **invariant**: normalisation divides the scale out, and $`\varepsilon`$ is stated in the same units as the objective.
+
+**Conclusion.** Weights are only meaningful relative to the objective scales; normalise (ideal–nadir ranges) before choosing weights, or prefer ε-constraint when the decision-maker can state bounds. Limitation: the normalised version still depends on the nadir estimate (P15.6).
+
+</details>
+
+---
+
+## 10. References
+
+1. Ehrgott, M. (2005). *Multicriteria Optimization* (2nd ed.). Springer. [[search catalogue]](https://openlibrary.org/search?q=Ehrgott+Multicriteria+Optimization)
+2. Miettinen, K. (1999). *Nonlinear Multiobjective Optimization.* Kluwer. [[search catalogue]](https://openlibrary.org/search?q=Miettinen+Nonlinear+Multiobjective+Optimization)
+3. Steuer, R. E. (1986). *Multiple Criteria Optimization: Theory, Computation and Application.* Wiley. [[search catalogue]](https://openlibrary.org/search?q=Steuer+Multiple+Criteria+Optimization)
+4. Haimes, Y. Y., Lasdon, L. S., & Wismer, D. A. (1971). On a bicriterion formulation of the problems of integrated system identification and system optimization. *IEEE Transactions on Systems, Man, and Cybernetics, SMC-1*(3), 296–297. [[search]](https://www.google.com/search?q=Haimes+Lasdon+Wismer+1971+bicriterion+formulation)
+5. Charnes, A., & Cooper, W. W. (1961). *Management Models and Industrial Applications of Linear Programming.* Wiley. [[search catalogue]](https://openlibrary.org/search?q=Charnes+Cooper+Management+Models+Industrial+Applications+Linear+Programming)
+6. Zeleny, M. (1973). Compromise programming. In *Multiple Criteria Decision Making*, University of South Carolina Press, 262–301. [[search]](https://www.google.com/search?q=Zeleny+1973+Compromise+programming)
+7. Markowitz, H. (1952). Portfolio selection. *The Journal of Finance, 7*(1), 77–91. [[DOI]](https://doi.org/10.1111/j.1540-6261.1952.tb01525.x)
+8. Deb, K., Pratap, A., Agarwal, S., & Meyarivan, T. (2002). A fast and elitist multiobjective genetic algorithm: NSGA-II. *IEEE Transactions on Evolutionary Computation, 6*(2), 182–197. [[DOI]](https://doi.org/10.1109/4235.996017)
+9. Zitzler, E., & Thiele, L. (1999). Multiobjective evolutionary algorithms: a comparative case study and the strength Pareto approach. *IEEE Transactions on Evolutionary Computation, 3*(4), 257–271. [[DOI]](https://doi.org/10.1109/4235.797969)
+10. Hillier, F. S., & Lieberman, G. J. (2015). *Introduction to Operations Research* — goal programming section. [[search catalogue]](https://openlibrary.org/search?q=Hillier+Lieberman+Introduction+to+Operations+Research)
+11. Wikipedia: [Multi-objective optimization](https://en.wikipedia.org/wiki/Multi-objective_optimization) · [Pareto efficiency](https://en.wikipedia.org/wiki/Pareto_efficiency) · [Goal programming](https://en.wikipedia.org/wiki/Goal_programming) · [Modern portfolio theory](https://en.wikipedia.org/wiki/Modern_portfolio_theory)
+12. Documentation: [`scipy.optimize.linprog`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html) · [pymoo](https://pymoo.org/) · [Pyomo](https://www.pyomo.org/)
+
+*Previous: [Chapter 14](Ch14-Stochastic-and-Robust-Optimisation). Next: [Chapter 16 — Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics).*

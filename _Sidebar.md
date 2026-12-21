@@ -143,8 +143,23 @@
 - [Practice with solutions](Ch14-Stochastic-and-Robust-Optimisation#9-practice-problems)
 
 </details>
-- 🚧 [15. Multiobjective Optimisation](Ch15-Multiobjective-Optimisation)
-- 🚧 [16. Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics)
+<details><summary>✅ 15. Multiobjective Optimisation</summary>
+
+- [Pareto dominance, ideal & nadir](Ch15-Multiobjective-Optimisation#4-mathematical-formulation)
+- [Weighted sum, ε-constraint](Ch15-Multiobjective-Optimisation#5-worked-numerical-examples)
+- [Goal & compromise programming](Ch15-Multiobjective-Optimisation#5-worked-numerical-examples)
+- [Code](Ch15-Multiobjective-Optimisation#6-computational-implementation)
+- [Practice with solutions](Ch15-Multiobjective-Optimisation#9-practice-problems)
+
+</details>
+<details><summary>✅ 16. Heuristics and Metaheuristics</summary>
+
+- [2-opt, SA, tabu, VNS, GA, ACO](Ch16-Heuristics-Metaheuristics#4-mathematical-formulation)
+- [Worked examples & 30-seed experiments](Ch16-Heuristics-Metaheuristics#5-worked-numerical-examples)
+- [Code](Ch16-Heuristics-Metaheuristics#6-computational-implementation)
+- [Practice with solutions](Ch16-Heuristics-Metaheuristics#9-practice-problems)
+
+</details>
 
 **Practice & research**
 

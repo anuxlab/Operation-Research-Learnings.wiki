@@ -143,10 +143,10 @@ R['EX136_TAB'] = tab(["Active set", "Solve", "$`x`$", "$`\\mu`$", "Verdict"], [(
 R['EX136_X'] = vec(best['x']); R['EX136_MU'] = vec(best['mu']); fS = lambda x1, x2: (x1 - 3)**2 + (x2 - 2)**2; R['EX136_F'] = f"{fS(3, .5):.2f}"
 fb = lambda b2: (b2 - 2)**2; R['EX136_DF'] = f"{fb(.51)-fb(.5):.5f}"
 fig, ax = plt.subplots(figsize=(6.8, 5)); Xg, Yg = np.meshgrid(np.linspace(-.5, 5, 300), np.linspace(-1, 4, 300)); ax.contour(Xg, Yg, fS(Xg, Yg), [.5, 1.5, 2.25, 4, 6, 9], colors=BLUE, linewidths=.8)
-xl = np.array([-.5, 5]); ax.fill_between(xl, -1, np.minimum(4 - xl, .5), color="#bfdbfe", alpha=.5, label="feasible region"); ax.plot(xl, 4 - xl, color=GREEN, label="$g_1$: $x_1+x_2\\leq4$"); ax.axhline(.5, color=PURPLE, label="$g_2$: $x_2\\leq0.5$")
-ax.scatter([3], [2], color=GREY, zorder=4); ax.annotate("unconstrained min (3,2)", (3, 2), (3.1, 2.45), fontsize=8); ax.scatter([3], [.5], color=RED, s=110, zorder=5, label="KKT point (3, 0.5)")
+xl = np.array([-.5, 5]); ax.fill_between(np.linspace(-.5, 5, 400), -1, np.minimum(4 - np.linspace(-.5, 5, 400), .5), color="#bfdbfe", alpha=.5, label="feasible region"); ax.plot(xl, 4 - xl, color=GREEN, label="$g_1$: $x_1+x_2\\leq4$"); ax.axhline(.5, color=PURPLE, label="$g_2$: $x_2\\leq0.5$")
+ax.scatter([3], [2], color=GREY, zorder=4); ax.annotate("unconstrained min (3,2)", (3, 2), (3.2, 2.6), fontsize=8); ax.scatter([3], [.5], color=RED, s=110, zorder=5, label="KKT point (3, 0.5)")
 arrow(ax, (3, .5), (3, 1.4), BLUE); ax.text(3.08, 1.05, "−∇f", color=BLUE, fontsize=8); arrow(ax, (3, .5), (3, -.1), PURPLE); ax.text(3.08, -.25, "∇g₂", color=PURPLE, fontsize=8)
-ax.set_xlim(-.5, 5); ax.set_ylim(-1, 3.2); ax.legend(fontsize=8, loc="upper right"); ax.set_aspect("equal"); ax.grid(False); ax.set_title("Example 13.6: −∇f = μ₂∇g₂ with μ₂ = 3 ≥ 0"); save("fig13_kkt.png")
+ax.set_xlim(-.5, 5); ax.set_ylim(-1, 3.2); ax.legend(fontsize=7.5, loc="upper left"); ax.set_aspect("equal"); ax.grid(False); ax.set_title("Example 13.6: −∇f = μ₂∇g₂ with μ₂ = 3 ≥ 0"); save("fig13_kkt.png")
 
 # =============================================================== Ex 13.7  penalty and barrier
 rows = []
@@ -161,7 +161,7 @@ R['EX137_BAR'] = tab(["$`t`$", "$`x(t)`$", "slack $`1-x`$", "$`f(x(t))`$", "mult
 chk = minimize(lambda v: (v[0] - 2)**2 - .1*np.log(1 - v[0]), [0.5], bounds=[(-5, .9999999)]); R['EX137_BCHK'] = f"{chk.x[0]:.5f}"
 fig, ax = plt.subplots(1, 2, figsize=(12, 4.4)); ax[0].plot([0, 1], [1, 0], color=BLUE, lw=2, label="constraint $x_1+x_2=1$")
 mus = np.logspace(-1, 4, 60); pts = mus/(2 + 2*mus); ax[0].plot(pts, pts, color=RED, lw=1, alpha=.5)
-for m_ in (1, 10, 100, 1000): p_ = m_/(2 + 2*m_); ax[0].scatter([p_], [p_], s=50, zorder=4); ax[0].annotate(f"μ={m_}", (p_, p_), (p_ + .03, p_ - .06), fontsize=8)
+for m_, off in zip((1, 10, 100, 1000), ((.05, -.07), (.05, -.07), (-.25, .12), (.2, .2))): p_ = m_/(2 + 2*m_); ax[0].scatter([p_], [p_], s=50, zorder=4); ax[0].annotate(f"μ={m_}", (p_, p_), (p_ + off[0], p_ + off[1]), fontsize=8, arrowprops=dict(arrowstyle="-", color=GREY, lw=.6))
 ax[0].scatter([.5], [.5], marker="*", s=160, color=GREEN, zorder=5, label="constrained optimum (0.5,0.5)"); ax[0].set_aspect("equal"); ax[0].legend(fontsize=8); ax[0].set_title("Quadratic penalty: approach from the infeasible side"); ax[0].set_xlim(-.05, 1); ax[0].set_ylim(-.05, 1); ax[0].grid(False)
 xx = np.linspace(-.5, .999, 400)
 for t_, c_ in ((1, GREY), (.3, ORANGE), (.1, RED)): yv = (xx - 2)**2 - t_*np.log(1 - xx); ax[1].plot(xx, yv, color=c_, label=f"t = {t_}"); xm = (6 - math.sqrt(4 + 8*t_))/4; ax[1].scatter([xm], [(xm - 2)**2 - t_*math.log(1 - xm)], color=c_, zorder=4)

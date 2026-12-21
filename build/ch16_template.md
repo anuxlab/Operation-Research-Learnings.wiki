@@ -1,0 +1,505 @@
+# Chapter 16 — Heuristics and Metaheuristics
+
+> **Level:** Postgraduate → research  
+> **Syllabus coverage:** Research extension — approximate methods for problems that are too large for exact algorithms (greedy and local search, simulated annealing, tabu search, variable neighbourhood search, genetic algorithms, ant colony optimisation) and how to test them fairly.  
+> **Prerequisites:** [Chapter 7](Ch07-Integer-Programming) (TSP, knapsack, branch and bound), [Chapter 8](Ch08-Dynamic-Programming) (knapsack DP), [Chapter 15](Ch15-Multiobjective-Optimisation) (NSGA-II ranking)  
+> **Runnable code:** `code/meta_tools.py` (all algorithms and exact references), `code/ch16_examples.py`, `code/ch16_experiment.py` (cached experiments in `code/ch16_results/`) · **Figures and tables:** `build/build_ch16.py`
+
+**Contents** — [1 Introduction](#1-introduction) · [2 Real-world applications](#2-real-world-applications) · [3 Visual explanation](#3-visual-explanation) · [4 Mathematical formulation](#4-mathematical-formulation) · [5 Worked numerical examples](#5-worked-numerical-examples) · [6 Computational implementation](#6-computational-implementation) · [7 Interpretation](#7-interpretation) · [8 Limitations](#8-limitations) · [9 Practice problems](#9-practice-problems) · [10 References](#10-references)
+
+---
+
+## 1. Introduction
+
+Chapter 7 showed that integer programs and the travelling salesman problem (TSP) are NP-hard: exact methods (branch and bound, cutting planes, dynamic programming) can need exponential time. A routing problem with a few hundred stops, a timetable, a cutting pattern or a plant layout is often solved **approximately**: a **heuristic** is a rule that gives a good solution fast with no guarantee; a **metaheuristic** is a general strategy (annealing, tabu lists, populations) for steering heuristics away from poor local optima.
+
+| Method | Core idea | Memory | Parameters to tune |
+|---|---|---|---|
+| **Greedy / constructive** | build a solution one best-looking step at a time | none | none |
+| **Local search** (2-opt, swap) | move to a better neighbour until none exists | current solution | neighbourhood, first/best improvement |
+| **Simulated annealing (SA)** | accept worse moves with probability $`e^{-\Delta/T}`$, cool $`T`$ | current + best | $`T_0`$, $`T_f`$, schedule |
+| **Tabu search** | always move to the best allowed neighbour, forbid undoing recent moves | recent-move list | tenure, candidate list |
+| **Variable neighbourhood search (VNS)** | shake, re-optimise, change neighbourhood on failure | current + best | shaking strength |
+| **Genetic algorithm (GA)** | evolve a population by selection, crossover, mutation | population | size, $`p_c`$, $`p_m`$, operators |
+| **Ant colony (ACO)** | probabilistic construction guided by pheromone | pheromone matrix | $`\alpha,\beta,\rho`$, ants |
+
+The central message: **a metaheuristic is evidence, not proof.** Its value must be demonstrated by experiment — many seeds, equal budgets, an exact or best-known reference, and a statistical test (Section 4.9). The chapter does both: it explains the algorithms and then measures them.
+
+## 2. Real-world applications
+
+* **Vehicle routing and delivery:** TSP/VRP with time windows — 2-opt, tabu search and SA are the workhorses inside commercial routing software.
+* **Timetabling and rostering:** exam, nurse and crew scheduling — SA and tabu search with penalty functions for violated rules.
+* **Facility and layout design:** assignment-type problems where the number of layouts is factorial.
+* **Chip design and wiring:** SA was invented for placement (Kirkpatrick et al., 1983).
+* **Engineering design:** GAs and multiobjective evolutionary algorithms when evaluations come from a simulator ([Chapter 15](Ch15-Multiobjective-Optimisation), [17](Ch17-Simulation)).
+* **Warm starts for exact solvers:** a good heuristic tour or knapsack gives branch and bound a strong incumbent (Chapter 7).
+
+## 3. Visual explanation
+
+### 3.1 Why local search is not enough
+
+A descent method stops at the first local minimum it meets. Annealing, tabu search and populations are three ways of getting out of it.
+
+![Figure 16.1](images/fig16_landscape.png)
+
+*Figure 16.1 — hill climbing from $`x=1`$ stops in the nearest valley; a single annealing run, which accepts uphill moves at high temperature, finds the global minimum (it remembers the best point — the current point can later drift into another valley).*
+
+### 3.2 A neighbourhood move: 2-opt
+
+![Figure 16.2](images/fig16_2opt.png)
+
+*Figure 16.2 — the six-city tour of Chapter 7 (Example 7.6). Deleting edges 2–4 and 3–1 and reconnecting 2–3, 4–1 shortens the tour from 67 to 59.*
+
+### 3.3 Cooling and acceptance
+
+![Figure 16.3](images/fig16_cooling.png)
+
+*Figure 16.3 — left: three ways to lower the temperature; right: at high $`T`$ even large uphill steps are often accepted, at low $`T`$ almost none are.*
+
+## 4. Mathematical formulation
+
+### 4.1 The setting
+
+Minimise $`f(x)`$ over a finite (huge) set $`X`$. A **neighbourhood** $`N(x)\subset X`$ lists the solutions reachable by one small change. A solution is a **local optimum** with respect to $`N`$ if $`f(x)\le f(y)`$ for all $`y\in N(x)`$. Every algorithm below is a rule for walking through $`X`$ using $`N`$ and $`f`$.
+
+* **TSP:** $`x`$ is a tour; **2-opt** neighbourhood = reverse a segment, $`|N|=\binom n2-n`$; the change in length is computed in $`O(1)`$:
+
+```math
+\Delta=d(a,c)+d(b,e)-d(a,b)-d(c,e)\quad(\text{delete edges }a\!-\!b,\ c\!-\!e;\ \text{add }a\!-\!c,\ b\!-\!e)
+```
+
+* **0–1 knapsack:** $`x\in\{0,1\}^n`$; neighbourhood = flip one item (or swap one in, one out); infeasible neighbours are rejected or repaired.
+
+### 4.2 Greedy and local search
+
+**Nearest neighbour** (TSP): from the current city go to the nearest unvisited city. **Ratio greedy** (knapsack): take items in decreasing $`v_i/w_i`$ while they fit. **Local search:** repeat "apply any improving move" (*first improvement*) or "apply the best improving move" (*best improvement*) until none exists. It terminates (Problem P16.7) but only at a local optimum. **Multi-start** local search restarts from random solutions.
+
+### 4.3 Simulated annealing
+
+From the current solution $`x`$ draw a random neighbour $`y`$, $`\Delta=f(y)-f(x)`$; **accept** $`y`$ if $`\Delta\le0`$, otherwise with probability
+
+```math
+p=e^{-\Delta/T}\qquad(\text{Metropolis rule})
+```
+
+and lower $`T`$ slowly. Common schedules between $`T_0`$ and $`T_f`$ over $`K`$ iterations: **geometric** $`T_k=T_0(T_f/T_0)^{k/(K-1)}`$, **linear** $`T_k=T_0+(T_f-T_0)\tfrac{k}{K-1}`$, and a **logarithmic-type** schedule that cools slowly at first. Practical rule: choose $`T_0`$ so that a typical uphill move is accepted with probability $`\approx0.8`$ ($`T_0=-\bar\Delta/\ln0.8`$) and $`T_f`$ so that the smallest uphill step is accepted with probability $`\approx0.01`$. SA converges in probability to a global optimum under logarithmic cooling (outline in P16.8), which is far too slow to use; practical schedules give no guarantee.
+
+### 4.4 Tabu search
+
+Move at every iteration to the **best neighbour that is not tabu**, even if it is worse than the current solution; then declare the moves (or edges) just undone **tabu** for a number of iterations (the **tenure**) so the search cannot cycle straight back. An **aspiration criterion** overrides tabu status when a move produces a new best solution. For large neighbourhoods a **candidate list** (a random sample) replaces the full scan.
+
+### 4.5 Variable neighbourhood search
+
+Basic VNS: (1) **shake** the incumbent with $`k`$ random moves, (2) run local search from the shaken solution, (3) if the result is better, accept it and reset $`k=1`$; otherwise $`k\leftarrow k+1`$ (cycling back to 1 after $`k_{\max}`$). The idea is that a local optimum for one neighbourhood is not a local optimum for another.
+
+### 4.6 Genetic algorithm
+
+A **population** of solutions evolves: **selection** (tournament of size $`s`$: pick $`s`$ at random, keep the best), **crossover** with probability $`p_c`$, **mutation** with probability $`p_m`$, and **elitism** (copy the best few unchanged). For permutations (TSP) **order crossover (OX)** copies a segment from parent 1 and fills the remaining positions in the order the cities appear in parent 2; mutation swaps two positions. For bit strings (knapsack) use one-point crossover and bit flips, followed by **repair** of infeasible children.
+
+### 4.7 Ant colony optimisation (short description)
+
+Each artificial ant builds a tour city by city, choosing the next city $`j`$ from $`i`$ with probability proportional to $`\tau_{ij}^{\alpha}\,(1/d_{ij})^{\beta}`$ ($`\tau`$ = pheromone). After all ants finish, pheromone evaporates, $`\tau\leftarrow(1-\rho)\tau`$, and is added on edges used by tours, in proportion to $`1/L`$ for tour length $`L`$: short tours reinforce their own edges. ACO is a constructive population method; in this chapter it is run only as a short demonstration (Section 6) and is not part of the statistical study.
+
+### 4.8 Evolutionary multiobjective algorithms
+
+NSGA-II (Chapter 15) is the genetic algorithm above with the selection rule "lower non-dominated rank first, larger crowding distance second", so the whole Pareto front is evolved at once.
+
+### 4.9 Benchmarking methodology
+
+Because the algorithms are random, a single run proves nothing. A defensible comparison fixes:
+
+1. **Instances** — at least one exactly solvable (exact reference) and some larger ones, with generators and seeds recorded.
+2. **Budget** — equal numbers of objective evaluations (here 20 000) or equal wall-clock time, stated.
+3. **Repetitions** — 30 or more seeds per method and instance, seeds recorded.
+4. **Quality measure** — the **gap** $`100\,(L-L_{\text{ref}})/L_{\text{ref}}`$ to an exact optimum, to a **lower bound** (then the gap is a guaranteed upper bound on the true gap) or to the **best known** value (then say so).
+5. **Statistics** — report mean, median, best, worst, standard deviation; compare methods with a **rank-based test**: Mann–Whitney $`U`$ for independent runs on one instance; **Wilcoxon signed-rank** for paired results across several instances; correct for multiple comparisons ([Chapter 19](Ch19-Computational-Experiments)).
+6. **Performance profiles** (Dolan–Moré): for each instance and method compute the ratio $`r_{ps}=L_{ps}/\min_sL_{ps}`$; the profile $`\rho_s(\tau)`$ is the fraction of instances with $`r_{ps}\le\tau`$. A curve that is higher is better, and its start is the fraction of "wins".
+7. **Parameter tuning on separate instances**, never on the test instance.
+
+## 5. Worked numerical examples
+
+> **Instances used throughout.** **S6** — the six-city TSP of Chapter 7 (Example 7.6; optimum 59). **B15** — 15 random cities (`random_instance(15, 1)`), exact optimum by Held–Karp dynamic programming: **{{EX15}}**. **C40** — 40 random cities (`random_instance(40, 2)`): exact optimisation is out of reach, so there are two references: the **Held–Karp 1-tree lower bound {{LB40}}** (subgradient ascent; no tour can be shorter) and the **best known tour {{BK40}}** (best of all runs in this chapter), which is at most {{GAPLB}} % above the optimum.
+
+### Example 16.1 — Nearest neighbour and 2-opt on the six-city TSP
+
+**Step 1 — Nearest neighbour** from city 1 (distances of Chapter 7): 1 → 6 (4) → 2 (1) → 4 (14) → 5 (21) → 3 (7) → 1 (20); length **67**.
+
+**Step 2 — One 2-opt move.** Of the 9 admissible moves exactly one improves: delete edges 2–4 (14) and 3–1 (20), add 2–3 (16) and 4–1 (10): $`\Delta=26-34=-8`$ → tour 1-6-2-3-5-4, length **59** (Figure 16.2). The second pass finds no improving move: **local optimum**, 18 move evaluations in total.
+
+**Step 3 — Exact check.** Held–Karp dynamic programming and brute force over all 60 tours both give 59, so the local optimum here **is** the global optimum.
+
+**Step 4 — A census of local optima.** Starting 2-opt from all 60 tours: every one ends at 59 (at most 6 improving moves); this tiny instance has a single local optimum. Larger instances are different (same code, random starts):
+
+* **B15:** {{CENS_B}};
+* **C40:** {{CENS_C}}.
+
+**Conclusion.** For $`n=6`$ the landscape is benign; for $`n=40`$ local search alone almost never finds the best tour, which is exactly why metaheuristics exist.
+
+### Example 16.2 — Simulated annealing: one step by hand, then a full run
+
+**Step 1 — One iteration.** Current tour 1-6-2-3-5-4 (length 59), $`T=5`$.
+
+![Handwritten card — annealing step](images/fig16_card_sa.png)
+
+*Handwritten card: the proposed move is uphill ($`\Delta=+6`$), is accepted with probability 0.301, and with the random number $`u=0.25`$ the worse tour is accepted — this is how SA leaves a local optimum.*
+
+**Step 2 — Acceptance probabilities** for two uphill steps at three temperatures:
+
+{{EX162_ACC}}
+
+At $`T=5`$ a rise of 10 is accepted 14 % of the time; at $`T=0.5`$ almost never: the search is *exploratory when hot and greedy when cold*. With $`T_0=10`$ and geometric factor $`\alpha=0.9`$ the temperature falls below 1 after 22 iterations.
+
+**Step 3 — A full run.** SA (2-opt neighbourhood, geometric cooling from $`T_0=0.1\bar d`$ to $`T_f=0.02\bar d`$ over 20 000 iterations, $`\bar d`$ = mean inter-city distance) on **B15** returned the exact optimum {{EX15}} in all 30 seeded runs (Example 16.6 table); on **C40** its mean gap to the best known tour is {{SA_C40_GAP}} % (Example 16.6).
+
+### Example 16.3 — Tabu search and VNS: how they move
+
+**Tabu search.** On S6 from the nearest-neighbour tour, with the full neighbourhood and tenure 2, the first iteration finds the 2-opt move of Example 16.1 (Δ = −8, length 59). From the optimum *every* neighbour is worse, so tabu search takes the least bad one (Problem P16.4 tabulates four iterations: lengths 67 → 59 → 60 → 63 → 67), refusing to undo the edges it just removed, and keeps the best tour (59) in memory. Plain local search would have stopped at iteration 1.
+
+**VNS.** From a local optimum, VNS applies $`k=1`$ random 2-opt moves, re-optimises, and accepts the result only if it is shorter; after a failure it shakes harder ($`k=2,3,4`$).
+
+**Run on C40** (20 000 evaluations, 30 seeds; tabu: 100 sampled moves per iteration, tenure 5, nearest-neighbour start; VNS: $`k_{\max}=4`$). The median best-so-far curves (Figure 16.4) show the typical pattern: trajectory methods drop fast, annealing takes longer to start paying off but ends lowest.
+
+![Figure 16.4](images/fig16_converge.png)
+
+*Figure 16.4 — median best tour length against evaluations. The multistart curve lies under the VNS curve. The dotted line is the lower bound, the dashed line the best known tour.*
+
+### Example 16.4 — Genetic algorithm: order crossover by hand, then a run
+
+![Handwritten card — order crossover](images/fig16_card_ox.png)
+
+*Handwritten card: the child inherits the segment 3-4-5 from parent 1 and the relative order of the other cities from parent 2; no city is lost or duplicated.*
+
+**GA run** (population 40, tournament size 3, $`p_c=0.9`$, swap mutation $`p_m=0.4`$, two elites, 20 000 evaluations, 30 seeds). On **B15** the GA found the exact optimum in 24 of 30 runs (mean gap 2.06 %, worst 21.5 %); on **C40** it is far behind (mean gap 19.4 %, Example 16.6). A plain GA with OX and swap mutation is a weak TSP method at this budget because it has no local search; **memetic** algorithms (GA + 2-opt on each child) are the standard fix and are a good extension exercise.
+
+### Example 16.5 — 0–1 knapsack: greedy, SA and GA against dynamic programming
+
+Instances: **K1** — Chapter 7 (values 28, 35, 20, 29, 39; weights 4, 12, 6, 3, 14; capacity 18). **K2** — Chapter 8 (weight, value): (3,4), (4,4), (2,3), (5,8), (3,5), capacity 9. **K3** — 60 items, weights uniform 5–50, values $`w+10\pm3`$ (strongly correlated, a hard type), capacity 40 % of total weight; exact optimum by DP. SA and GA each use 5 000 evaluations and 30 seeds.
+
+{{EX165_TAB}}
+
+**Reading the table.**
+
+* On the two textbook instances every method is optimal — they are too small to discriminate.
+* On **K3** ratio-greedy is 2.6 % below the optimum, **SA is worse than greedy at this budget** (it improves with more iterations — {{SA_KNAP50K}} at 50 000 evaluations, mean of 6 seeds, see the verified output — but is slower than the GA), and the **GA is within 0.2 % of the optimum on average and optimal in 5 of 30 runs**. No method dominates; the right choice depends on instance and budget.
+* The exact DP takes $`O(nW)`$ and is the benchmark: when a pseudo-polynomial exact method exists, a metaheuristic must beat it in speed to be worth using.
+
+### Example 16.6 — Case study: a 40-city delivery round, five methods, 30 seeds
+
+**Setup.** C40 and B15; multistart 2-opt, SA, tabu, VNS, GA; 20 000 evaluations; seeds 0–29; gaps are measured against the exact optimum (B15) or the best known tour (C40). Parameters were tuned on a *different* 40-city instance (seed 99).
+
+{{EX166_TAB}}
+
+![Figure 16.5](images/fig16_tours.png)
+
+*Figure 16.5 — the nearest-neighbour tour (left) crosses itself many times; the best annealed tour (right) has none.*
+
+![Figure 16.6](images/fig16_box.png)
+
+*Figure 16.6 — spread of results (symmetric-log vertical axis). Annealing has the lowest median and the lowest mean; the GA is an order of magnitude worse.*
+
+**Statistical tests (C40, independent runs).**
+
+{{EX166_MW}}
+
+SA is significantly better than each other method on this instance (p < 0.001 in all four comparisons; with four comparisons even a Bonferroni threshold of 0.0125 is met).
+
+**Guarantee.** The mean SA tour is within **{{EX166_LB}} %** of the 1-tree lower bound: *whatever the true optimum is, SA's average tour is at most that much longer*.
+
+**A caution — one instance is not a benchmark.** Over **12** different 30-city instances (10 runs each, same budget) the picture changes (Example 16.7 and Problem P16.9): the differences between SA, tabu, VNS and multistart are **not** statistically significant there. Conclusions must be stated for the instance set you actually tested.
+
+### Example 16.7 — Parameter sensitivity and the value of more computing
+
+**Annealing parameters** (C40, 30 runs, 20 000 evaluations, gap to the best known tour):
+
+{{SENS_T0}}
+
+{{SENS_TF}}
+
+{{SENS_SCHED}}
+
+**Genetic-algorithm parameters:**
+
+{{SENS_PM}}
+
+{{SENS_POP}}
+
+![Figure 16.7](images/fig16_sens.png)
+
+*Figure 16.7 — mean gap ± one standard deviation. The error bars are comparable in size to the differences between neighbouring settings.*
+
+**Findings.**
+
+* **SA is sensitive to temperature, in a bathtub shape.** Too cold ($`T_0\le0.01`$) behaves like local search (gap above 5 %); too hot wastes iterations (gap 2–3 %); the best setting is in the middle ($`T_0=0.1`$, $`T_f=0.02`$ — the values chosen on the separate tuning instance).
+* **Linear versus geometric cooling:** 0.83 % versus 1.12 % mean gap with standard deviations near 1.3 — the difference is within noise (standard error ≈ 0.25); the logarithmic-type schedule is worse here.
+* **GA mutation:** too little mutation gives premature convergence (gap 56 % at $`p_m=0.02`$); the best value is near 0.4 and it deteriorates beyond. A population of 40–100 is best at this budget; a population of 200 gets only 100 generations.
+
+**More computing.** Mean tour length against budget (30 runs per point):
+
+{{BUDGET_TAB}}
+
+![Figure 16.8](images/fig16_budget.png)
+
+*Figure 16.8 — returns diminish: 5× more evaluations lowers SA's gap from {{BUDGET_NOTE}}. At the smallest budget (2 000) multistart and VNS beat SA; SA is ahead from about 5 000 evaluations on.*
+
+**Performance profile over 12 instances** (n = 30, mean of 10 runs per instance and method):
+
+{{PROFILE_TAB}}
+
+![Figure 16.9](images/fig16_profile.png)
+
+*Figure 16.9 — fraction of instances solved within a factor τ of the best method. Wins (ratio exactly 1): {{PROFILE_WINS}}. The GA is far off the plot's right edge.*
+
+**Paired comparison across the 12 instances (Wilcoxon signed-rank on the mean lengths):**
+
+{{WILC_TAB}}
+
+Only the GA differs significantly from SA; the other four methods are statistically indistinguishable at this budget on these instances.
+
+## 6. Computational implementation
+
+**Python (NumPy only)** — `code/meta_tools.py`
+
+```python
+import numpy as np
+from meta_tools import (euclid, random_instance, nearest_neighbour, two_opt, sa, tabu, vns, ga, multistart,
+                        held_karp, one_tree_bound, aco, knap_dp, knap_sa, knap_ga, gap)
+
+D = euclid(random_instance(40, 2))                         # 40 random cities
+L, tour, trace = sa(D, np.random.default_rng(0), 20000, T0=0.1, Tf=0.02, schedule="geometric")
+L, tour, trace = tabu(D, np.random.default_rng(0), 20000, tenure=5, cand=100)
+L, tour, trace = vns(D, np.random.default_rng(0), 20000)
+L, tour, trace = ga(D, np.random.default_rng(0), 20000, pop=40, pm=0.4)       # every call takes a numpy Generator -> reproducible
+
+D15 = euclid(random_instance(15, 1)); exact, tour = held_karp(D15)             # exact DP, n <= 16
+lb = one_tree_bound(D)                                                         # Held-Karp lower bound for n = 40
+best, tour, history = aco(D15, np.random.default_rng(0), ants=10, iters=100)   # ant system demonstration
+print(gap(L, lb))                                                              # percent above the lower bound
+```
+
+**Verified output** (`python code/ch16_examples.py`; the experiments themselves are run once with `python code/ch16_experiment.py study|sens_sa|sens_ga_pm|sens_ga_pop|budget|profile|knap` and cached):
+
+```
+{{VERIFIED}}
+```
+
+**ACO demonstration** (Ant System, 10 ants, 10 seeds, `aco`; 50 iterations on S6, 100 on B15): {{ACO_TXT}} It was not timed and is not part of the statistical study.
+
+**Other tools.** [OR-Tools](https://developers.google.com/optimization) (routing library with guided local search and SA-style metaheuristics), [pymoo](https://pymoo.org/), [DEAP](https://deap.readthedocs.io/), [jMetalPy](https://github.com/jMetal/jMetalPy), [LKH-3](http://webhotel4.ruc.dk/~keld/research/LKH-3/) (state-of-the-art TSP heuristic), [Concorde](https://www.math.uwaterloo.ca/tsp/concorde.html) (exact TSP), [TSPLIB](http://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/) benchmark instances. None of these were run in the build environment.
+
+---
+
+## 7. Interpretation
+
+* **Quality has a price in computing time, with diminishing returns** (Figure 16.8): the first 20 000 evaluations buy most of the improvement.
+* **"Best" is conditional.** SA wins on one 40-city instance (Example 16.6) but ties with three other methods over 12 instances; trajectory methods win at small budgets (Example 16.7). State the instance set, budget and measure.
+* **Parameters matter — and noise matters more than small parameter differences.** Report standard deviations; tune on separate instances; do not read rankings from differences smaller than the run-to-run spread.
+* **Know your reference.** A gap to an exact optimum, to a lower bound and to a "best known" value are three different statements; the 1-tree bound turned the SA result into a guaranteed upper limit.
+* **If an exact method is available and fast (knapsack DP, TSP with $`n\le16`$ by Held–Karp, MILP for moderate sizes), use it** — a metaheuristic is for the cases where it is not.
+
+## 8. Limitations
+
+* **No optimality guarantee**; SA's convergence theorem needs cooling so slow that it is slower than enumeration, and the other methods have no such theorem.
+* **Parameter dependence:** the best $`T_0`$, tenure or $`p_m`$ differ across instance families; automatic tuning (irace, SMAC) is a research topic.
+* **Constraint handling** by penalties or repair adds more parameters and can bias the search.
+* **Comparisons are budget-dependent:** the ranking at 2 000 evaluations differs from 100 000 (Figure 16.8), and counting evaluations ignores that a GA evaluation costs $`O(n)`$ while a 2-opt delta costs $`O(1)`$ — here the GA was also roughly 13–40× slower in seconds.
+* **Results shown here are for random Euclidean instances** of 6–40 cities and one knapsack family; structured or much larger instances (TSPLIB) can behave differently. Only the algorithms of this chapter were tested; ACO was run only as a demonstration.
+* The GA used no local search; published GA results for the TSP almost always include it.
+
+---
+
+## 9. Practice problems
+
+> Each problem is followed immediately by its complete solution — try it first, then open **Show solution**.
+
+### Level A — classroom
+
+#### P16.1 — 2-opt on a five-city tour
+
+Cities at $`(0,0),(4,0),(4,3),(0,3),(2,5)`$ (numbered 1–5, Euclidean distances). The tour 1-3-2-4-5-(1) has length {{P161_LEN}}. List every 2-opt move, apply the best, and compare with the optimum.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Moves.** For a tour with 5 cities there are 5 admissible 2-opt moves ($`\Delta=`$ added − removed edge lengths):
+
+{{P161_MOVES}}
+
+**Step 2 — Best move.** Three moves tie at $`\Delta=-2`$; take the first, $`(i,j)=({{P161_BEST}})`$: new tour {{P161_NEW}}, length {{P161_NEWLEN}} (check: {{P161_LEN}} − 2).
+
+**Step 3 — Compare with the optimum.** Brute force over all 12 tours gives {{P161_EX}}, so one 2-opt move is not enough; repeating local search continues until no move has $`\Delta<0`$.
+
+</details>
+
+#### P16.2 — Acceptance probabilities and cooling
+
+(a) At $`T=4`$, compute the acceptance probability of uphill moves $`\Delta=2`$ and $`\Delta=8`$. (b) With $`T_0=10`$ and $`T_{k+1}=0.9\,T_k`$, how many iterations until $`T<1`$? (c) A random number $`u=0.3`$ is drawn for the move with $`\Delta=2`$ at $`T=4`$: accept?
+
+<details><summary><b>Show solution</b></summary>
+
+**(a)** $`e^{-2/4}=0.607`$, $`e^{-8/4}=e^{-2}=0.135`$.
+
+**(b)** $`10(0.9)^k<1\iff k>\dfrac{\ln0.1}{\ln0.9}=21.85`$, so **22 iterations** ($`10(0.9)^{22}=0.985`$).
+
+**(c)** $`u=0.3<0.607`$: **accept** (a move is accepted when $`u<p`$).
+
+**Check:** probabilities decrease with $`\Delta`$ and increase with $`T`$ (Figure 16.3).
+
+</details>
+
+#### P16.3 — Order crossover
+
+Parents $`p_1=(1\,2\,3\,4\,5\,6\,7)`$, $`p_2=(4\,6\,2\,7\,1\,3\,5)`$; copy positions 2–4 of $`p_1`$. Construct the child.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — Segment:** positions 2–4 of $`p_1`$ are $`(2\,3\,4)`$; child $`=(\_\,2\,3\,4\,\_\,\_\,\_)`$.
+
+**Step 2 — Order from $`p_2`$ starting after position 4:** $`1\,3\,5\,4\,6\,2\,7`$; delete $`2,3,4`$: **{{P163_FILL}}**.
+
+**Step 3 — Fill positions 5, 6, 7, then 1:** child **{{P163_CHILD}}**.
+
+**Check:** the child is a permutation of $`1,\dots,7`$ ✓.
+
+</details>
+
+### Level B — examination
+
+#### P16.4 — Tabu search by hand
+
+Run tabu search on the six-city instance of Example 16.1 from the nearest-neighbour tour (length 67), using the full 2-opt neighbourhood, **tenure 2** (an edge removed at iteration $`t`$ may not be re-added at iterations $`t+1,t+2`$) and aspiration "allowed if it beats the best length so far". Take the least-length admissible move at each iteration (ties: smallest $`(i,j)`$). Show four iterations.
+
+<details><summary><b>Show solution</b></summary>
+
+**Table (computed with `meta_tools.delta2`):**
+
+{{P164_TAB}}
+
+**Reading.**
+
+* Iteration 1 is the improving move of Example 16.1 (length 59, the optimum).
+* Iteration 2: the best moves from the optimum are uphill; the reverse of iteration 1 is **forbidden** (it would re-add the tabu edges 2–4 and 3–1). The cheapest admissible move has $`\Delta=+1`$.
+* Iterations 3–4 continue to move away (+3, +4) rather than returning, which is the purpose of the tabu list.
+* The best tour found remains **59** from iteration 1: tabu search keeps the incumbent separately.
+
+**Check:** lengths follow $`67-8=59,\ 59+1=60,\ 60+3=63,\ 63+4=67`$ ✓.
+
+</details>
+
+#### P16.5 — When greedy fails
+
+(a) Items $`(v,w)=(60,10),(100,20),(120,30)`$, capacity 50: compare ratio-greedy with the optimum. (b) Show that ratio-greedy can be arbitrarily bad: items $`(2,1)`$ and $`(M,M)`$, capacity $`M`$.
+
+<details><summary><b>Show solution</b></summary>
+
+**(a)** Ratios 6, 5, 4: greedy takes items 1 and 2 (weight 30), item 3 does not fit: value **{{P165_GREEDY}}**. The optimum takes items 2 and 3 (weight 50): **{{P165_OPT}}** (DP). Greedy is $`27\%`$ below the optimum.
+
+**(b)** Ratios $`2`$ and $`1`$: greedy takes item 1 (weight 1) and cannot add item 2 (needs $`M`$ but only $`M-1`$ is left): value 2. The optimum takes item 2: value $`M`$. The ratio greedy/optimum is $`2/M\to0`$ as $`M\to\infty`$.
+
+**Remedy:** compare greedy's value with the best single item; the larger of the two is at least half the optimum (a classical 2-approximation).
+
+</details>
+
+#### P16.6 — Choosing SA temperatures
+
+The average uphill move of your problem is $`\bar\Delta=12`$ and the smallest is $`\Delta_{\min}=1`$. Choose $`T_0`$ so that the average uphill step is accepted with probability 0.8 and $`T_f`$ so that the smallest is accepted with probability 0.01; find the geometric factor $`\alpha`$ for $`K=5000`$ steps.
+
+<details><summary><b>Show solution</b></summary>
+
+**Step 1 — $`T_0`$:** $`e^{-12/T_0}=0.8\Rightarrow T_0=-12/\ln0.8={{P166_T0}}`$.
+
+**Step 2 — $`T_f`$:** $`e^{-1/T_f}=0.01\Rightarrow T_f=-1/\ln0.01={{P166_TF}}`$.
+
+**Step 3 — $`\alpha`$:** $`T_{K-1}=T_0\alpha^{K-1}=T_f\Rightarrow\alpha=(T_f/T_0)^{1/4999}={{P166_ALPHA}}`$.
+
+**Check:** $`T_0/T_f={{P166_RATIO}}`$, and $`\alpha^{4999}`$ reproduces $`T_f/T_0`$ by construction; each step cools by about 0.11 %.
+
+</details>
+
+### Level C — research
+
+#### P16.7 — Prove that 2-opt local search terminates
+
+Show that local search with the 2-opt neighbourhood and strictly improving moves stops after finitely many moves, and give a bound when all distances are integers.
+
+<details><summary><b>Show solution (proof, line by line)</b></summary>
+
+**Claim 1 (finiteness).** Each accepted move has $`\Delta<0`$, so the tour length strictly decreases along the sequence of tours visited. A strictly decreasing sequence cannot visit a tour twice, and the number of distinct tours is $`(n-1)!/2`$, which is finite. Hence the process stops after at most $`(n-1)!/2`$ moves, at a tour with no improving 2-opt move (a local optimum). $`\blacksquare`$
+
+**Claim 2 (integer distances).** If all $`d_{ij}`$ are integers, every tour length is an integer and every improving move decreases it by at least 1. If $`L_0`$ is the length of the starting tour and $`L_{\min}\ge0`$ a lower bound on any tour, at most $`L_0-L_{\min}`$ moves can be made. For the nearest-neighbour start of Example 16.1 this bound is $`67-0`$ (the actual number of moves was 1).
+
+**Remark (sharpness of the weak point).** Both bounds are very pessimistic: the exponential bound is useless in practice and the integer bound can be large. Practical running time is observed to be roughly polynomial, but the **worst-case** number of 2-opt steps is exponential for some instances (Englert, Röglin & Vöcking, 2014 — cited as a research result, not proved here). With real-valued distances the argument needs the finite-tour count, as in Claim 1; with a tolerance (move only if $`\Delta<-10^{-12}`$, as in the code) it also guards against floating-point cycling.
+
+</details>
+
+#### P16.8 — Outline: convergence of simulated annealing
+
+Outline why simulated annealing with logarithmic cooling converges in probability to the set of global minima, and explain why this does not justify using it.
+
+<details><summary><b>Show solution (outline — a sketch, not a complete proof)</b></summary>
+
+**Step 1 — A Markov chain at fixed $`T`$.** For fixed $`T`$ the sequence of states is a Markov chain with transition probability $`P_{xy}=q_{xy}\min\{1,e^{-(f(y)-f(x))/T}\}`$ for $`y\ne x`$, where $`q`$ is the symmetric neighbour-proposal probability. Assume the neighbourhood graph is connected, so the chain is irreducible, and aperiodic (rejections give self-loops).
+
+**Step 2 — Stationary distribution.** The **Boltzmann distribution** $`\pi_T(x)=e^{-f(x)/T}/Z_T`$ satisfies detailed balance $`\pi_T(x)P_{xy}=\pi_T(y)P_{yx}`$ (check the two cases $`f(y)\le f(x)`$ and $`f(y)>f(x)`$), so it is stationary and, by irreducibility, unique.
+
+**Step 3 — Concentration as $`T\to0`$.** With $`f^*=\min f`$ and $`X^*`$ the set of minimisers,
+
+```math
+\pi_T(X^*)=\frac{|X^*|}{|X^*|+\sum_{x\notin X^*}e^{-(f(x)-f^*)/T}}\ \longrightarrow\ 1\qquad(T\to0).
+```
+
+**Step 4 — Slow enough cooling.** If $`T`$ is lowered so slowly that the chain stays close to $`\pi_T`$ at each temperature, the state distribution follows $`\pi_T`$ and also concentrates on $`X^*`$. Hajek (1988) proved that this holds for $`T_k=c/\ln(k+2)`$ if and only if $`c`$ is at least the largest **depth of a local-but-not-global minimum** (the height one must climb to escape it).
+
+**Step 4a — The catch.** The number of iterations needed for the guarantee is, in the worst case, exponential in the problem size — no better than exhaustive search. Practical SA uses much faster cooling (geometric), which loses the guarantee and must be justified by experiment (Examples 16.6–16.7).
+
+**Status of this outline.** Steps 1–3 are elementary and can be completed rigorously; Step 4 is quoted from the literature and not reproved here.
+
+</details>
+
+#### P16.9 — Experiment: a benchmark with performance profiles
+
+Compare multistart 2-opt, SA, tabu, VNS and the GA on 12 random 30-city instances with performance profiles and a paired statistical test.
+
+<details><summary><b>Show solution (design, measured results, conclusion)</b></summary>
+
+**Design.** 12 instances `random_instance(30, 200+k)`, $`k=0..11`$; 5 methods with the default parameters of Section 6; 10 seeds per method and instance; budget 20 000 evaluations. For instance $`p`$ and method $`s`$ take the mean tour length $`L_{ps}`$ over the seeds, $`r_{ps}=L_{ps}/\min_sL_{ps}`$, and $`\rho_s(\tau)`$ = fraction of instances with $`r_{ps}\le\tau`$. Pairwise comparison with SA by the Wilcoxon signed-rank test over the 12 instances (`code/ch16_experiment.py profile`, `build/build_ch16.py`).
+
+**Measured results.**
+
+{{PROFILE_TAB}}
+
+Wins (ratio = 1): {{PROFILE_WINS}}; mean performance ratios: {{PROFILE_MEAN}}.
+
+{{WILC_TAB}}
+
+![Figure 16.9](images/fig16_profile.png)
+
+**Analysis.**
+
+* VNS and annealing win most often (4 instances each), but all four local-search-based methods are within 2 % of the best on at least 92 % of the instances ($`\tau=1.02`$).
+* The GA never wins and is on average 14 % worse than the best method on each instance.
+* **Wilcoxon:** SA is not significantly different from multistart, tabu or VNS (all $`p>0.2`$); only the GA is (p = 0.0005). With 12 instances the test has little power to detect differences of 0.5 %, so "not significant" means "not shown", not "equal".
+
+**Conclusion.** At 20 000 evaluations on 30-city random Euclidean instances, simple multistart and VNS match annealing; the lesson of Example 16.6 (SA clearly best on C40) does not generalise from one instance. Limitations: one instance family, one budget, 10 seeds, default parameters, no local search in the GA, and the reference is the best of the five methods (not an optimum).
+
+</details>
+
+---
+
+## 10. References
+
+1. Kirkpatrick, S., Gelatt, C. D., & Vecchi, M. P. (1983). Optimization by simulated annealing. *Science, 220*(4598), 671–680. [[DOI]](https://doi.org/10.1126/science.220.4598.671)
+2. Glover, F. (1989). Tabu search — Part I. *ORSA Journal on Computing, 1*(3), 190–206. [[DOI]](https://doi.org/10.1287/ijoc.1.3.190)
+3. Mladenović, N., & Hansen, P. (1997). Variable neighborhood search. *Computers & Operations Research, 24*(11), 1097–1100. [[DOI]](https://doi.org/10.1016/S0305-0548(97)00031-2)
+4. Holland, J. H. (1975). *Adaptation in Natural and Artificial Systems.* University of Michigan Press. [[search catalogue]](https://openlibrary.org/search?q=Holland+Adaptation+in+Natural+and+Artificial+Systems)
+5. Dorigo, M., Maniezzo, V., & Colorni, A. (1996). Ant system: optimization by a colony of cooperating agents. *IEEE Transactions on Systems, Man, and Cybernetics B, 26*(1), 29–41. [[DOI]](https://doi.org/10.1109/3477.484436)
+6. Croes, G. A. (1958). A method for solving traveling-salesman problems. *Operations Research, 6*(6), 791–812. [[DOI]](https://doi.org/10.1287/opre.6.6.791)
+7. Held, M., & Karp, R. M. (1962). A dynamic programming approach to sequencing problems. *Journal of the SIAM, 10*(1), 196–210. [[DOI]](https://doi.org/10.1137/0110015)
+8. Held, M., & Karp, R. M. (1970). The traveling-salesman problem and minimum spanning trees. *Operations Research, 18*(6), 1138–1162. [[DOI]](https://doi.org/10.1287/opre.18.6.1138)
+9. Hajek, B. (1988). Cooling schedules for optimal annealing. *Mathematics of Operations Research, 13*(2), 311–329. [[DOI]](https://doi.org/10.1287/moor.13.2.311)
+10. Dolan, E. D., & Moré, J. J. (2002). Benchmarking optimization software with performance profiles. *Mathematical Programming, 91*(2), 201–213. [[DOI]](https://doi.org/10.1007/s101070100263)
+11. Englert, M., Röglin, H., & Vöcking, B. (2014). Worst case and probabilistic analysis of the 2-opt algorithm for the TSP. *Algorithmica, 68*(1), 190–264. [[DOI]](https://doi.org/10.1007/s00453-013-9801-4)
+12. Gendreau, M., & Potvin, J.-Y. (Eds.). (2019). *Handbook of Metaheuristics* (3rd ed.). Springer. [[search catalogue]](https://openlibrary.org/search?q=Gendreau+Potvin+Handbook+of+Metaheuristics)
+13. Talbi, E.-G. (2009). *Metaheuristics: From Design to Implementation.* Wiley. [[search catalogue]](https://openlibrary.org/search?q=Talbi+Metaheuristics+From+Design+to+Implementation)
+14. Wikipedia: [Simulated annealing](https://en.wikipedia.org/wiki/Simulated_annealing) · [Tabu search](https://en.wikipedia.org/wiki/Tabu_search) · [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm) · [2-opt](https://en.wikipedia.org/wiki/2-opt) · [Ant colony optimization algorithms](https://en.wikipedia.org/wiki/Ant_colony_optimization_algorithms)
+15. Documentation: [OR-Tools routing](https://developers.google.com/optimization/routing) · [NumPy random Generator](https://numpy.org/doc/stable/reference/random/generator.html) · [`scipy.stats.wilcoxon`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wilcoxon.html)
+
+*Previous: [Chapter 15](Ch15-Multiobjective-Optimisation). Next: [Chapter 17 — Simulation and Stochastic Modelling](Ch17-Simulation).*

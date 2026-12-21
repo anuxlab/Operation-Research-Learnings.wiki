@@ -19,6 +19,6 @@ How each unit of the course outline is covered. ✅ = written in draft 1.
 | 9 | Queueing: M/M/1, M/M/c, machine interference, M/G/1, M/G/c | ✅ [Ch 11](Ch11-Queueing-Theory) |
 | 10 | Inventory control and supply chain | ✅ [Ch 10](Ch10-Inventory-and-Supply-Chain) |
 | 11 | Nonlinear programming; steepest descent; conjugate directions; Lagrange; KKT | ✅ [Ch 13](Ch13-Nonlinear-Optimisation) |
-| — | Extensions for researchers: stochastic/robust, multiobjective, metaheuristics, simulation, forecasting, methodology | ✅ [Ch 14](Ch14-Stochastic-and-Robust-Optimisation); 🚧 [Ch 15–19](Ch15-Multiobjective-Optimisation) |
+| — | Extensions for researchers: stochastic/robust, multiobjective, metaheuristics, simulation, forecasting, methodology | ✅ [Ch 14](Ch14-Stochastic-and-Robust-Optimisation), [Ch 15](Ch15-Multiobjective-Optimisation), [Ch 16](Ch16-Heuristics-Metaheuristics); 🚧 [Ch 17–19](Ch17-Simulation) |
 
 *Unit 6 does not appear in the supplied outline (the numbering skips from 5 to 7); it is not assumed to contain any topic.*
