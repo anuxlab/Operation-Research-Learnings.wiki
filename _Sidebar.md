@@ -163,8 +163,24 @@
 
 **Practice & research**
 
-- 🚧 [17. Simulation and Stochastic Modelling](Ch17-Simulation)
-- 🚧 [18. Forecasting and Decision Support Systems](Ch18-Forecasting-and-DSS)
+<details><summary>✅ 17. Simulation and Stochastic Modelling</summary>
+
+- [Monte Carlo & variance reduction](Ch17-Simulation#4-mathematical-formulation)
+- [Discrete-event simulation, input & output analysis](Ch17-Simulation#4-mathematical-formulation)
+- [Worked examples (8)](Ch17-Simulation#5-worked-numerical-examples)
+- [Code](Ch17-Simulation#6-computational-implementation)
+- [Practice with solutions](Ch17-Simulation#9-practice-problems)
+
+</details>
+<details><summary>✅ 18. Forecasting and Decision Support Systems</summary>
+
+- [Smoothing, Holt–Winters, ARIMA](Ch18-Forecasting-and-DSS#4-mathematical-formulation)
+- [DSS architecture](Ch18-Forecasting-and-DSS#48-decision-support-systems)
+- [Worked examples & case studies (8)](Ch18-Forecasting-and-DSS#5-worked-numerical-examples)
+- [Code](Ch18-Forecasting-and-DSS#6-computational-implementation)
+- [Practice with solutions](Ch18-Forecasting-and-DSS#9-practice-problems)
+
+</details>
 - 🚧 [19. Computational Experiments and Research Methodology](Ch19-Computational-Experiments)
 
 **Resources**

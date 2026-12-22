@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 9 status:** Chapters **1–16** are complete (176 figures, 110 worked examples, 135 practice problems — every solution sits directly under its problem). Chapters 17–19 are scaffolded with their scope and will be filled in over the next drafts.
+> **Draft 10 status:** Chapters **1–18** are complete (200 figures, 126 worked examples, 153 practice problems — every solution sits directly under its problem). Chapter 19 is scaffolded with their scope and will be filled in over the next drafts.
 
 ## How to use this wiki
 
@@ -38,8 +38,8 @@ flowchart LR
 | 14 | [Stochastic and Robust Optimisation](Ch14-Stochastic-and-Robust-Optimisation) | ✅ written |
 | 15 | [Multiobjective Optimisation](Ch15-Multiobjective-Optimisation) | ✅ written |
 | 16 | [Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics) | ✅ written |
-| 17 | [Simulation and Stochastic Modelling](Ch17-Simulation) | 🚧 planned |
-| 18 | [Forecasting and Decision Support Systems](Ch18-Forecasting-and-DSS) | 🚧 planned |
+| 17 | [Simulation and Stochastic Modelling](Ch17-Simulation) | ✅ written |
+| 18 | [Forecasting and Decision Support Systems](Ch18-Forecasting-and-DSS) | ✅ written |
 | 19 | [Computational Experiments and Research Methodology](Ch19-Computational-Experiments) | 🚧 planned |
 
 How the original course units map onto these chapters is on the [Syllabus Map](Syllabus-Map).
