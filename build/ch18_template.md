@@ -131,15 +131,62 @@ A **DSS** is an interactive computer system that helps decision-makers use data 
 
 Design principles that matter in practice: (1) **the model is a tool, not an oracle** — show assumptions, intervals and alternatives; (2) **what-if and sensitivity analysis** are first-class features; (3) **monitor forecast accuracy** continuously (tracking signal, rolling errors) and retrain; (4) keep the **data pipeline** reliable — most DSS failures are data failures; (5) involve users — a DSS that planners do not trust is not used.
 
+### 4.9 Derivations
+
+**(a) AR(1) by least squares.** Minimise $`S(c,\phi)=\sum_{t=2}^n(z_t-c-\phi z_{t-1})^2`$ over the pairs $`(x_t,y_t)=(z_{t-1},z_t)`$. Setting the partial derivatives to zero gives the **normal equations**
+
+```math
+\frac{\partial S}{\partial c}=-2\sum(y-c-\phi x)=0\ \Rightarrow\ c=\bar y-\phi\bar x,\qquad
+\frac{\partial S}{\partial\phi}=-2\sum x(y-c-\phi x)=0\ \Rightarrow\ \phi=\frac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}=\frac{S_{xy}}{S_{xx}} .
+```
+
+(Substitute $`c`$ into the second equation and use $`\sum x(y-\bar y)=\sum(x-\bar x)(y-\bar y)`$.)
+
+**(b) AR(1) forecast and its error variance.** Let $`\mu=c/(1-\phi)`$ and $`z_t-\mu=\phi(z_{t-1}-\mu)+\varepsilon_t`$. Iterating $`h`$ times,
+
+```math
+z_{t+h}-\mu=\phi^h(z_t-\mu)+\sum_{j=0}^{h-1}\phi^j\varepsilon_{t+h-j},
+```
+
+so the forecast is $`\hat z_{t+h}=\mu+\phi^h(z_t-\mu)`$ and, the shocks being independent with variance $`\sigma^2`$,
+
+```math
+\operatorname{Var}(z_{t+h}-\hat z_{t+h})=\sigma^2\sum_{j=0}^{h-1}\phi^{2j}=\sigma^2\,\frac{1-\phi^{2h}}{1-\phi^2}\ \longrightarrow\ \frac{\sigma^2}{1-\phi^2}\quad(h\to\infty),
+```
+
+the variance of the process itself: far ahead the forecast is no better than the mean. For $`\phi=0.55,\ \sigma^2=1`$ the formula gives $`1,\ 1.3025,\ 1.394`$ for $`h=1,2,3`$ (confirmed by simulating one million paths: $`0.998,\ 1.301,\ 1.393`$).
+
+**(c) Forecast variance of SES.** SES is optimal for the local-level model $`x_t=\ell_{t-1}+\varepsilon_t,\ \ell_t=\ell_{t-1}+\alpha\varepsilon_t`$. The forecast is $`\ell_t`$, and $`x_{t+h}=\ell_{t+h-1}+\varepsilon_{t+h}=\ell_t+\alpha\sum_{j=1}^{h-1}\varepsilon_{t+j}+\varepsilon_{t+h}`$, so
+
+```math
+\operatorname{Var}(x_{t+h}-\ell_t)=\sigma^2\big[1+(h-1)\alpha^2\big]:
+```
+
+the error variance grows **linearly** in $`h`$ (for $`\alpha=0.4`$: $`1,\ 1.16,\ 1.32`$; simulated $`0.995,\ 1.162,\ 1.318`$) — unlike the AR(1) which levels off. Prediction intervals are $`\hat x_{t+h}\pm z\sigma\sqrt{1+(h-1)\alpha^2}`$.
+
+**(d) The newsvendor solution and its cost.** With demand $`D`$, order $`Q`$, underage cost $`C_u`$ and overage cost $`C_o`$, $`G(Q)=C_uE(D-Q)^++C_oE(Q-D)^+`$. Since $`\dfrac d{dQ}E(D-Q)^+=-P(D>Q)`$ and $`\dfrac d{dQ}E(Q-D)^+=P(D\le Q)`$,
+
+```math
+G'(Q)=-C_u\,(1-F(Q))+C_o\,F(Q)=0\ \Longrightarrow\ F(Q^*)=\frac{C_u}{C_u+C_o}.
+```
+
+For $`D\sim N(\mu,\sigma^2)`$ and $`z=(Q-\mu)/\sigma`$: $`E(D-Q)^+=\sigma[\varphi(z)-z(1-\Phi(z))]`$ and $`E(Q-D)^+=\sigma[\varphi(z)+z\Phi(z)]`$. Adding with weights,
+
+```math
+G=(C_u+C_o)\,\sigma\varphi(z)+\sigma z\big[C_o\Phi(z)-C_u(1-\Phi(z))\big],
+```
+
+and the bracket is $`0`$ at $`Q^*`$ (that is the first-order condition), leaving $`G(Q^*)=(C_u+C_o)\,\sigma\,\varphi(z^*)`$ — **proportional to $`\sigma`$**.
+
+**(e) Safety stock.** If successive one-month forecast errors are independent with standard deviation $`\sigma`$, the error of the demand over a lead time of $`L`$ months has variance $`L\sigma^2`$; protecting it with service factor $`z`$ costs the safety stock $`z\,\sigma\sqrt L`$.
+
 ## 5. Worked numerical examples
 
 > **Data conventions.** Examples 18.1–18.6 use the series of Figure 18.1 (months 1–84 for fitting, months 85–96 as the final hold-out; rolling origins start at month 60). The case studies (18.6–18.8) use ₹ and Indian industry units; all demand data are **simulated** with the generator in `code/fc_tools.py` and are not real company data.
 
 ### Example 18.1 — Moving average and simple exponential smoothing
 
-![Handwritten card — SES](images/fig18_card_ses.png)
-
-*Handwritten card: the SES recursion for six data points with α = 0.3, the one-step errors and their sum of squares.*
+{{STEPS_fig18_card_ses}}
 
 **Moving average.** The 3-month moving average forecast of the next value is $`(60+58+63)/3=60.33`$.
 
@@ -179,9 +226,7 @@ A series $`x_t=1000+6t+\text{noise}`$ (standard deviation 25); both methods are 
 
 ### Example 18.4 — AR(1) by hand, and ARIMA
 
-![Handwritten card — AR(1)](images/fig18_card_ar.png)
-
-*Handwritten card: least-squares AR(1) from nine pairs $`(z_{t-1},z_t)`$.*
+{{STEPS_fig18_card_ar}}
 
 **Result.** {{AR_PAR}}; one-step forecast $`\hat z_{11}={{AR_FC}}`$ and long-run mean $`c/(1-\phi)={{AR_MEAN}}`$. `statsmodels.tsa.ar_model.AutoReg` (which is least squares) gives identical $`c`$ and $`\phi`$. The forecast decays towards the mean: $`\hat z_{11+h}=\mu+\phi^h(z_{10}-\mu)`$.
 
@@ -268,6 +313,79 @@ and the interface shows the plan. For forecast demand $`(33,41)`$ the LP gives $
 * Buying reliability by adding one agent to every hour makes **all** hours meet the target (for the two better forecasts) at {{CALL_EXTRA}} % higher staffing cost, whereas staffing from the true rate meets every hour at ₹26 114 per day — cheaper than both. The gap between the first two policies and the oracle is the price of forecast error; the decision-maker's cost-versus-reliability trade-off is exactly what a DSS should expose.
 * The service level is computed with a steady-state formula per hour; transient effects and abandonment are ignored (see the simulation methods of Chapter 17).
 
+### Example 18.9 — Holt's method by hand
+
+Data $`x=100,\,108,\,115,\,119,\,128,\,135`$; $`\alpha=0.5`$, $`\beta=0.3`$; initial level $`\ell_0=100`$, trend $`b_0=8`$.
+
+**Step 1 — Rules.** Forecast $`\hat x_t=\ell_{t-1}+b_{t-1}`$; then $`\ell_t=\alpha x_t+(1-\alpha)(\ell_{t-1}+b_{t-1})`$ and $`b_t=\beta(\ell_t-\ell_{t-1})+(1-\beta)b_{t-1}`$.
+
+**Step 2 — First period in full.** $`\hat x_1=100+8=108`$, error $`x_1-\hat x_1=100-108=-8`$; $`\ell_1=0.5(100)+0.5(108)=104`$; $`b_1=0.3(104-100)+0.7(8)=1.2+5.6=6.8`$.
+
+**Step 3 — All periods.**
+
+{{HOLT_TAB}}
+
+**Step 4 — Forecasts from the last state** ($`\ell_6={{HOLT_L}}`$, $`b_6={{HOLT_B}}`$): $`\hat x_{7}=\ell_6+b_6={{HOLT_F1}}`$, $`\hat x_8={{HOLT_F2}}`$, $`\hat x_9={{HOLT_F3}}`$ — a straight line with the current slope.
+
+> **Result.** The trend estimate falls from the initial 8 to about 6.4 because the data grow by about 7 per period; the sum of squared one-step errors is {{HOLT_SSE}}.
+
+### Example 18.10 — One Holt–Winters update by hand
+
+First observation of the demand series: $`x_1={{HW1_X}}`$. Initial states from the first year (Section 4.4): level $`\ell_0={{HW1_L0}}`$, trend $`b_0={{HW1_B0}}`$, seasonal index of month 1 $`s_{1-12}={{HW1_S0}}`$; parameters $`\alpha=0.0815,\ \beta=0.001,\ \gamma=0.2377`$.
+
+**Step 1 — One-step forecast.** $`\hat x_1=\ell_0+b_0+s_{1-12}={{HW1_L0}}+{{HW1_B0}}+({{HW1_S0}})={{HW1_F}}`$.
+
+**Step 2 — Error.** $`x_1-\hat x_1={{HW1_X}}-{{HW1_F}}={{HW1_E}}`$.
+
+**Step 3 — Level.** $`\ell_1=\alpha(x_1-s_{1-12})+(1-\alpha)(\ell_0+b_0)=0.0815({{HW1_X}}+{{HW1_S0N}})+0.9185({{HW1_LB}})={{HW1_L1}}`$.
+
+**Step 4 — Trend.** $`b_1=\beta(\ell_1-\ell_0)+(1-\beta)b_0=0.001({{HW1_DL}})+0.999({{HW1_B0}})={{HW1_B1}}`$ (almost unchanged: $`\beta`$ is tiny).
+
+**Step 5 — Seasonal index.** $`s_1=\gamma(x_1-\ell_0-b_0)+(1-\gamma)s_{1-12}=0.2377({{HW1_RES}})+0.7623({{HW1_S0}})={{HW1_S1}}`$ — the index of month 1 moves down by {{HW1_DS}} because the month was lower than forecast.
+
+> **Result.** After one observation: $`\ell_1={{HW1_L1}}`$, $`b_1={{HW1_B1}}`$, $`s_1={{HW1_S1}}`$. The same three lines, repeated 84 times, give the fit of Example 18.3.
+
+### Example 18.11 — The refinery crude-slate LP solved by hand
+
+For forecast demand $`(D_g,D_d)=(33,41)`$ kbbl/day (Example 18.7): $`\max\ 975x_A+1215x_B`$ s.t. $`x_A+x_B\le100`$, $`x_A\le70`$, $`0.40x_A+0.25x_B\le33`$, $`0.35x_A+0.45x_B\le41`$, $`x\ge0`$.
+
+**Step 1 — Vertices** (intersections of pairs of constraint lines that satisfy all constraints) and the objective in ₹ thousand per day (111 900 means ₹111.9 million per day):
+
+{{REF_VERT}}
+
+**Step 2 — Optimum.** The largest value is at $`(40,60)`$: $`975(40)+1215(60)=39\,000+72\,900=111\,900`$ (₹111.9 million/day), where total capacity and diesel demand both bind: $`x_A+x_B=100`$ and $`0.35x_A+0.45x_B=41`$ give $`0.35x_A+45-0.45x_A=41\Rightarrow x_A=40`$, $`x_B=60`$. Check the others: gasoline $`0.40(40)+0.25(60)=31\le33`$ ✓, $`x_A=40\le70`$ ✓.
+
+**Step 3 — Dual values (shadow prices).** With the two binding rows: $`y_1+0.35y_2=975`$ and $`y_1+0.45y_2=1215`$. Subtract: $`0.10\,y_2=240\Rightarrow y_2=2400`$ ₹ per bbl of diesel demand, and $`y_1=975-0.35(2400)=135`$ ₹ per bbl of crude capacity. Dual objective $`100(135)+41(2400)=13\,500+98\,400=111\,900`$ ✓ equal to the primal value (strong duality).
+
+**Step 4 — Interpretation.** One more kbbl/day of diesel demand is worth ₹2 400 thousand/day; one more kbbl/day of crude capacity only ₹135 thousand/day — the plan is **demand-limited, not capacity-limited**. This is why forecasting diesel demand matters far more than expanding crude intake.
+
+**Step 5 — Check by perturbation.** Solving the LP again with $`D_d=42`$ gives profit 114 300, i.e. $`+2\,400`$ ✓.
+
+### Example 18.12 — Staffing one hour by Erlang C, by hand
+
+The forecast call rate for an hour is $`\lambda=60`$ per hour; each agent serves $`\mu=15`$ per hour, so the offered load is $`a=\lambda/\mu=4`$ and at least $`c=5`$ agents are needed for stability. Target: 80 % of calls answered within 30 s.
+
+**Step 1 — Formulas.**
+
+```math
+C(c,a)=\frac{\dfrac{a^c}{c!\,(1-a/c)}}{\displaystyle\sum_{k=0}^{c-1}\frac{a^k}{k!}+\dfrac{a^c}{c!\,(1-a/c)}},\qquad
+P(W\le t)=1-C(c,a)\,e^{-(c\mu-\lambda)t}.
+```
+
+**Step 2 — $`c=5`$.** $`\sum_{k=0}^{4}\dfrac{4^k}{k!}=1+4+8+10.667+10.667=34.333`$; $`\dfrac{4^5}{5!(1-0.8)}=\dfrac{8.533}{0.2}=42.667`$; $`C=\dfrac{42.667}{34.333+42.667}=0.5541`$. $`P(W\le30\text{ s})=1-0.5541\,e^{-15\cdot30/3600}=1-0.5541(0.8825)=0.511`$.
+
+**Step 3 — $`c=6`$.** $`\sum_{k=0}^{5}=34.333+8.533=42.867`$; $`\dfrac{4^6/6!}{1-4/6}=\dfrac{5.689}{0.3333}=17.067`$; $`C=\dfrac{17.067}{42.867+17.067}=0.2848`$; $`P=1-0.2848\,e^{-30\cdot30/3600}=1-0.2848(0.7788)=0.778`$.
+
+**Step 4 — $`c=7`$.** $`\sum_{k=0}^{6}=42.867+5.689=48.556`$; $`\dfrac{4^7/7!}{1-4/7}=\dfrac{3.251}{0.4286}=7.585`$; $`C=\dfrac{7.585}{48.556+7.585}=0.1351`$; $`P=1-0.1351\,e^{-45\cdot30/3600}=1-0.1351(0.6873)=0.907`$.
+
+| Agents $`c`$ | $`C(c,a)`$ | $`P(W\le30\text{ s})`$ | meets 80 %? |
+|---|---|---|---|
+| 5 | 0.5541 | 0.511 | no |
+| 6 | 0.2848 | 0.778 | no (just) |
+| 7 | 0.1351 | 0.907 | **yes** |
+
+> **Result.** Staff **7 agents** in this hour (cost 7 × ₹400 = ₹2 800). If the true rate were 65 calls/hour instead of 60, seven agents would give $`P(W\le30\text{ s})=0.866`$ (still above 80 %) but six agents only $`0.697`$ — so a forecast that is 5 calls/hour too low would lead to a missed target only if it also made us choose six agents; the margin between the plans is what Example 18.8 measures.
+
 ## 6. Computational implementation
 
 **Python (NumPy/SciPy; `statsmodels` for SARIMA and cross-checks)** — `code/fc_tools.py`
@@ -287,6 +405,8 @@ E = rolling_origin(y, fc_hw, t0=60, H=12)                                   # er
 print(np.sqrt((E**2).mean(0)))                                              # RMSE by horizon
 nv = newsvendor_normal(1100, np.sqrt((E[:, 0]**2).mean()), price=120, cost=70, salvage=40)   # forecast error -> decision
 ```
+
+The derivations and hand-worked numericals of Sections 4–5 (exact fractions, tables, identities) are checked by `code/derivation_checks.py`; all its assertions pass.
 
 **Verified output** (`python code/ch18_examples.py`; experiments are run once with `python code/ch18_experiment.py series|roll|value|refinery|callc|multi` and cached):
 

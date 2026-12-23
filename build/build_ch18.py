@@ -5,7 +5,8 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 from scipy.stats import norm
 from fc_tools import *
 from generate_figures import BLUE, ORANGE, GREEN, RED, GREY, PURPLE
-from handwritten_cards import card
+from handwritten_cards import card, RECORD
+from numerical_steps import steps_md
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "images"); W = os.path.join(HERE, "..")
 def save(n): plt.savefig(os.path.join(OUT, n), bbox_inches="tight", facecolor="white"); plt.close()
 L = lambda n: json.load(open(os.path.join(W, "code", "ch18_results", n + ".json")))
@@ -107,7 +108,7 @@ wins = {m_: 0 for m_ in S[0]}; winr = {m_: 0 for m_ in S[0]}
 for s_, r_ in zip(S, Rr): wins[min(s_, key=s_.get)] += 1; winr[min(r_, key=r_.get)] += 1
 agree = sum(min(s_, key=s_.get) == min(r_, key=r_.get) for s_, r_ in zip(S, Rr)); rows = []
 for m_ in S[0]: rel = [abs(s_[m_] - r_[m_]) / r_[m_] for s_, r_ in zip(S, Rr)]; rows.append((m_, f"{np.mean([s_[m_] for s_ in S]):.1f}", f"{np.mean([r_[m_] for r_ in Rr]):.1f}", f"{wins[m_]}", f"{winr[m_]}", f"{100*np.median(rel):.1f} %"))
-R['MULTI_TAB'] = tab(["Method", "mean RMSE, one hold-out", "mean RMSE, rolling origin", "series won (hold-out)", "series won (rolling)", "median |difference| / rolling RMSE"], rows); R['MULTI_AGREE'] = str(agree)
+R['MULTI_TAB'] = tab(["Method", "mean RMSE, one hold-out", "mean RMSE, rolling origin", "series won (hold-out)", "series won (rolling)", "median absolute difference / rolling RMSE"], rows); R['MULTI_AGREE'] = str(agree)
 # hand problems
 x1 = np.array([20, 24, 22, 28, 26.]); l_ = x1[0]; ls_ = [l_]
 for v in x1[1:]: l_ = .4 * v + .6 * l_; ls_.append(l_)
@@ -121,6 +122,20 @@ e6 = np.array([2, 3, 4, 5, 6, 7.]); tsv = tracking_signal(e6); R['P186_TAB'] = t
 R['P186_FIRST'] = str(int(np.argmax(np.abs(tsv) > 4)) + 1)
 for k in ("P184", "P185"): R.pop(k, None)
 R['REF_HW_SN'] = f"{ref['Holt-Winters']['annual'] - ref['seasonal naive']['annual']:,.0f}"; R['REF_HW_NAIVE'] = f"{ref['Holt-Winters']['annual'] - ref['naive']['annual']:,.0f}"; R['REF_LOSS_HW_DAY'] = f(ref['oracle']['mean_per_day'] - ref['Holt-Winters']['mean_per_day'], 2); R['REF_LOSS_HW_PCT'] = f(100 * (1 - ref['Holt-Winters']['mean_per_day'] / ref['oracle']['mean_per_day']), 1)
+# ---- supplementary hand-worked numericals
+xh = np.array([100, 108, 115, 119, 128, 135.]); l_, b_ = 100., 8.; rows = []; sse_ = 0.
+for t_, xv in enumerate(xh, 1):
+    fcv = l_ + b_; er = xv - fcv; ln_ = .5 * xv + .5 * fcv; bn_ = .3 * (ln_ - l_) + .7 * b_; rows.append((t_, f"{xv:.0f}", f"{fcv:.3f}", f"{er:+.3f}", f"{ln_:.3f}", f"{bn_:.3f}")); sse_ += er ** 2; l_, b_ = ln_, bn_
+R['HOLT_TAB'] = tab(["$`t`$", "$`x_t`$", "forecast $`\\ell_{t-1}+b_{t-1}`$", "error", "level $`\\ell_t`$", "trend $`b_t`$"], rows); R['HOLT_L'] = f"{l_:.3f}"; R['HOLT_B'] = f"{b_:.3f}"; R['HOLT_F1'] = f"{l_ + b_:.2f}"; R['HOLT_F2'] = f"{l_ + 2*b_:.2f}"; R['HOLT_F3'] = f"{l_ + 3*b_:.2f}"; R['HOLT_SSE'] = f"{sse_:.1f}"
+l0_, b0_, s0_ = hw_init(Y[:84], 12); al_, be_, ga_ = .0815, .001, .2377; x1_ = Y[0]; F1_ = l0_ + b0_ + s0_[0]; L1_ = al_ * (x1_ - s0_[0]) + (1 - al_) * (l0_ + b0_); B1_ = be_ * (L1_ - l0_) + (1 - be_) * b0_; S1_ = ga_ * (x1_ - l0_ - b0_) + (1 - ga_) * s0_[0]
+R.update(HW1_X=f"{x1_:.3f}", HW1_L0=f"{l0_:.3f}", HW1_B0=f"{b0_:.3f}", HW1_S0=f"{s0_[0]:.3f}", HW1_S0N=f"{-s0_[0]:+.3f}".replace("+", "+"), HW1_F=f"{F1_:.3f}", HW1_E=f"{x1_ - F1_:.3f}", HW1_LB=f"{l0_ + b0_:.3f}", HW1_L1=f"{L1_:.3f}", HW1_DL=f"{L1_ - l0_:.3f}", HW1_B1=f"{B1_:.4f}", HW1_RES=f"{x1_ - l0_ - b0_:.3f}", HW1_S1=f"{S1_:.3f}", HW1_DS=f"{abs(S1_ - s0_[0]):.2f}")
+from mo_tools import lp_vertices
+Aq = np.array([[1, 1], [1, 0], [.4, .25], [.35, .45]]); bq = np.array([100, 70, 33, 41.]); mq = np.array([975, 1215.]); Vq = lp_vertices(Aq, bq)
+def _bind(v):
+    names = [nm for nm, row, rhs in zip(["capacity", "crude A limit", "gasoline demand", "diesel demand"], Aq, bq) if abs(row @ v - rhs) < 1e-7] + [nm for nm, val in zip(["$`x_A=0`$", "$`x_B=0`$"], v) if abs(val) < 1e-7]
+    return ", ".join(names)
+R['REF_VERT'] = tab(["Vertex $`(x_A,x_B)`$", "binding constraints", "objective (₹ thousand/day)"], [(f"({abs(v[0]) if abs(v[0])<5e-7 else v[0]:.2f}, {abs(v[1]) if abs(v[1])<5e-7 else v[1]:.2f})", _bind(v), f"{mq @ v:,.0f}") for v in sorted(Vq, key=lambda v: -mq @ v)])
+for k_, (t_, l_) in RECORD.items(): R['STEPS_' + k_[:-4]] = steps_md(t_, l_)
 tpl = open(os.path.join(HERE, "ch18_template.md")).read()
 for k, v_ in R.items(): tpl = tpl.replace("{{" + k + "}}", str(v_))
 print("unfilled:", re.findall(r"\{\{(\w+)\}\}", tpl)); open(os.path.join(W, "Ch18-Forecasting-and-DSS.md"), "w").write(tpl)

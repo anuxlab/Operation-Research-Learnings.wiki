@@ -232,7 +232,7 @@ ax.set_aspect("equal"); ax.grid(False); ax.set_title("P13.3  steepest descent: r
 xk = .5; rows = []
 for k in range(5): rows.append((k, f"{xk:.10f}", f"{1-xk:.3e}", f"{(1-xk)**2:.3e}")); xk = 2*xk - xk**2
 R['P134_TAB'] = tab(["$`k`$", "$`x_k`$", "$`e_k=1-x_k`$", "$`e_k^2`$"], rows)
-Hq = sp.Matrix([[2, 1], [1, 2]]); bq = sp.Matrix([3, 0]); xq0 = sp.Matrix([5, 5]); gq = Hq*xq0 - bq; xq1 = xq0 - Hq.inv()*gq; R['P134_G'] = vec(gq); R['P134_HINV'] = "$`\\tfrac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix}`$"; R['P134_X1'] = vec(xq1); R['P134_STEP'] = vec(Hq.inv()*gq)
+Hq = sp.Matrix([[2, 1], [1, 2]]); bq = sp.Matrix([3, 0]); xq0 = sp.Matrix([5, 5]); gq = Hq*xq0 - bq; xq1 = xq0 - Hq.inv()*gq; R['P134_G'] = vec(gq); R['P134_HINV'] = "\\tfrac13\\begin{pmatrix}2&-1\\\\-1&2\\end{pmatrix}"; R['P134_X1'] = vec(xq1); R['P134_STEP'] = vec(Hq.inv()*gq)
 # P13.5 CG 2x2
 cg5, x5 = cg_quad([[4, 1], [1, 3]], [1, 2], [0, 0]); R['P135_X'] = vec(x5)
 R['P135_TAB'] = tab(["$`k`$", "$`x_k`$", "$`r_k`$", "$`d_k`$", "$`\\alpha_k`$", "$`x_{k+1}`$", "$`r_{k+1}`$", "$`\\beta_k`$"], [(r['k'], vec(r['x']), vec(r['r']), vec(r['d']), fr(r['alpha']), vec(r['xn']), vec(r['rn']), fr(r['beta'])) for r in cg5])

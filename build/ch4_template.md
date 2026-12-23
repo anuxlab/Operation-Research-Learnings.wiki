@@ -177,7 +177,7 @@ In rare cases (first exhibited by E. M. L. Beale) Dantzig's rule can **cycle** t
 | Remedy | Idea |
 |---|---|
 | **Bland's rule** ([Bland 1977](https://doi.org/10.1287/moor.2.2.103)) | Entering: smallest index among improving $d_j$; leaving: smallest index among ratio ties. Guarantees termination, but is slow. |
-| Lexicographic ratio test | Break ties by comparing rows of $[B^{-1}b\ |\ B^{-1}]$ lexicographically |
+| Lexicographic ratio test | Break ties by comparing rows of $[B^{-1}b\ \vert\ B^{-1}]$ lexicographically |
 | Perturbation | Replace $b$ by $b+(\varepsilon,\varepsilon^2,\dots,\varepsilon^m)$, which removes ties |
 
 In practice, cycling is extremely rare; solvers use perturbation and randomisation.
@@ -665,7 +665,7 @@ T&=20-s_1+s_2=26-0.6s_1+0.2s_4
 T=26,\quad C=48,\quad Z=50(26)+40(48)=1300+1920=3220
 ```
 
-Also $Z=3220-22s_1-6s_4$, so the new packaging constraint has shadow price **₹6 per unit**. Solver check: $(26,48)$, $Z=3220$ ✓.
+Also $Z=3220-22s_1-6s_4$, so the new packaging constraint has shadow price **\text{₹}6 per unit**. Solver check: $(26,48)$, $Z=3220$ ✓.
 
 ---
 
@@ -945,7 +945,7 @@ Solve with the dual simplex method: $\min 5x_1+6x_2$ s.t. $x_1+x_2\ge2$, $4x_1+x
 #### P4.6 — Full sensitivity analysis of the product-mix model
 
 For Example 2.1 ($\max 22x_1+18x_2+28x_3$; machine $2x_1+x_2+3x_3\le80$, labour $x_1+2x_2+2x_3\le60$, material $3x_1+2x_2+x_3\le90$) the optimal basis is $\{x_1,x_2,x_3\}$.
-Find (a) $B^{-1}$, (b) the ranges for $b_1,b_2,b_3$, (c) the ranges for $c_1,c_2,c_3$, (d) whether a new product earning ₹20 and using $(1,2,1)$ hours is worth making; what if it earns ₹15?
+Find (a) $B^{-1}$, (b) the ranges for $b_1,b_2,b_3$, (c) the ranges for $c_1,c_2,c_3$, (d) whether a new product earning \text{₹}20 and using $(1,2,1)$ hours is worth making; what if it earns ₹15?
 
 <details><summary><b>Show solution</b></summary>
 

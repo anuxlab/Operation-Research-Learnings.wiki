@@ -313,7 +313,7 @@ c_C=40:\ \ \mathbf{40\le c_T\le80}\qquad c_T=50:\ \ \mathbf{25\le c_C\le50}
 
 <details><summary>Answer</summary>
 
-Value $`=30\times10=₹300>₹250`$ and $`10`$ hours is within the range $`[60,100]`$ (total 90 hours). Net gain $`=₹50`$. **Yes.** (Check: $`b_2=90\Rightarrow T=10,\ C=80,\ z=500+3200=3700=3400+300`$ ✓.)
+Value $`=30\times10=\text{₹}300>\text{₹}250`$ and $`10`$ hours is within the range $`[60,100]`$ (total 90 hours). Net gain $`=\text{₹}50`$. **Yes.** (Check: $`b_2=90\Rightarrow T=10,\ C=80,\ z=500+3200=3700=3400+300`$ ✓.)
 </details>
 
 ---

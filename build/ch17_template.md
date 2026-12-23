@@ -128,15 +128,39 @@ The **naive** interval that treats all $`n`$ correlated waits as independent is 
 
 A model can be verified but invalid (correct code of the wrong system); validation is never fully finished.
 
+### 4.8 Derivations
+
+**(a) Inverse transform.** Let $`F`$ be a continuous, strictly increasing CDF and $`X=F^{-1}(U)`$ with $`U\sim\mathrm U(0,1)`$. Then $`P(X\le x)=P(F^{-1}(U)\le x)=P(U\le F(x))=F(x)`$, because $`P(U\le u)=u`$ on $`[0,1]`$. For a general $`F`$ use $`F^{-1}(u)=\inf\{x:F(x)\ge u\}`$. **Exponential with mean $`m`$:** $`F(x)=1-e^{-x/m}`$; solving $`u=1-e^{-x/m}`$ gives $`x=-m\ln(1-u)`$ (and, since $`1-U`$ is also uniform, $`-m\ln U`$).
+
+**(b) Control variates.** For $`Y`$ with a correlated $`X`$ of known mean $`\mu_X`$, $`Y_c=Y-c(X-\mu_X)`$ is unbiased for every $`c`$ and
+
+```math
+\operatorname{Var}(Y_c)=\sigma_Y^2-2c\operatorname{Cov}(Y,X)+c^2\sigma_X^2 .
+```
+
+Setting the derivative $`-2\operatorname{Cov}(Y,X)+2c\,\sigma_X^2`$ to zero gives $`c^*=\operatorname{Cov}(Y,X)/\sigma_X^2`$, and substituting, $`\operatorname{Var}(Y_{c^*})=\sigma_Y^2-\dfrac{\operatorname{Cov}(Y,X)^2}{\sigma_X^2}=\sigma_Y^2(1-\rho_{XY}^2)`$.
+
+**(c) Antithetic pair.** $`\operatorname{Var}\big[\tfrac12(Y_1+Y_2)\big]=\tfrac14\big(\sigma^2+\sigma^2+2\operatorname{Cov}(Y_1,Y_2)\big)=\tfrac{\sigma^2}2\,(1+\rho_{12})`$ — less than the independent value $`\sigma^2/2`$ exactly when $`\rho_{12}<0`$ (Problem P17.7 shows this holds for monotone $`f`$).
+
+**(d) Common random numbers.** $`\operatorname{Var}(\bar X_A-\bar X_B)=\sigma_A^2/n+\sigma_B^2/n-2\rho\,\sigma_A\sigma_B/n`$; the gain over independent streams is $`2\rho\sigma_A\sigma_B/n`$, small when $`\sigma_A\gg\sigma_B`$ even for $`\rho`$ near 1 (Example 17.6).
+
+**(e) Lindley's recursion (one server, FIFO).** Customer $`n`$ arrives at $`t_n`$, waits $`W_n`$, is served for $`S_n`$ and leaves at $`t_n+W_n+S_n`$. Customer $`n+1`$ arrives $`A_{n+1}=t_{n+1}-t_n`$ later. If the server is still busy at that moment, the wait is the remaining busy time, else zero:
+
+```math
+W_{n+1}=\max\{0,\ W_n+S_n-A_{n+1}\},\qquad W_1=0 .
+```
+
+For $`c`$ servers (Kiefer–Wolfowitz) customer $`n+1`$ starts at $`\max\{t_{n+1},\ \text{earliest server-free time}\}`$. These recursions are the independent check of the event-list engine (Example 17.3).
+
+**(f) Why the naive interval undercovers.** For stationary, positively correlated output with autocovariances $`\gamma_k`$ the variance of the mean of $`n`$ observations is $`\dfrac{\gamma_0}{n}\Big[1+2\sum_{k=1}^{n-1}\big(1-\tfrac kn\big)\rho_k\Big]\approx\dfrac{\gamma_0}n\,\mathrm{VIF}`$ with the **variance inflation factor** $`\mathrm{VIF}=1+2\sum_{k\ge1}\rho_k`$. The naive interval uses $`\gamma_0/n`$ and is too narrow by the factor $`\sqrt{\mathrm{VIF}}`$. Batch means with batches much longer than the correlation time estimate the correct variance directly (Section 4.6). From the measured interval widths of Problem P17.9 the implied inflation is $`\mathrm{VIF}\approx(42.0/8.1)^2=27`$ for $`\rho=0.67`$ and $`\approx(448.7/38.7)^2=134`$ for $`\rho=0.89`$ (5 000 customers): heavily loaded systems have long memory.
+
 ## 5. Worked numerical examples
 
 > **The call centre of Chapter 11 (Examples 17.3–17.6).** Calls arrive at $`\lambda=40`$ per hour (mean 90 s between calls); each agent handles a call in 240 s on average ($`\mu=15`$ per hour). Times are in seconds. Theory for $`c`$ agents: $`W_q=C(c,a)/(c\mu-\lambda)`$ with the Erlang C probability $`C`$ of waiting: $`c=4`$: $`C=0.3784`$, $`W_q=68.1`$ s; $`c=5`$: $`C=0.1616`$, $`W_q=16.6`$ s; $`c=3`$ ($`\rho=0.889`$): $`C=0.7975`$, $`W_q=574.2`$ s.
 
 ### Example 17.1 — Monte Carlo: estimating π and the $`1/\sqrt n`$ law
 
-![Handwritten card — Monte Carlo](images/fig17_card_pi.png)
-
-*Handwritten card: 8 random points, 4 inside the quarter circle, $`\hat\pi=2.0`$. The standard error with $`n=8`$ is about 0.7 — the estimate is poor, as the card says.*
+{{STEPS_fig17_card_pi}}
 
 **Error law.** The indicator "inside" is a Bernoulli variable with $`p=\pi/4`$, so $`\sigma_{\hat\pi}=4\sqrt{p(1-p)/n}=1.642/\sqrt n`$. Measured root-mean-square error over repeated experiments (Figure 17.1):
 
@@ -162,11 +186,9 @@ Equal work in every case: 1 000 evaluations of $`e^x`$, repeated 4 000 times to 
 
 **Step 1 — By hand.** One agent; arrivals at 2, 3, 6, 7, 11 minutes; service times 3, 2, 1, 4, 2 minutes.
 
-![Handwritten card — event list](images/fig17_card_des.png)
+{{STEPS_fig17_card_des}}
 
-*Handwritten card: the event list processed in time order; waits $`(0,2,1,1,1)`$, mean 1.0 minute.*
-
-**Step 2 — The engine.** `des_mmc(c, interarrival, service)` in `code/sim_tools.py` keeps a heap of `(time, sequence, kind, customer)` events, a FIFO queue and the busy count, and accumulates time-averages. On the hand example it reproduces the card exactly (waits 0, 2, 1, 1, 1).
+**Step 2 — The engine.** `des_mmc(c, interarrival, service)` in `code/sim_tools.py` keeps a heap of `(time, sequence, kind, customer)` events, a FIFO queue and the busy count, and accumulates time-averages. On the hand example it reproduces the hand solution above exactly (waits 0, 2, 1, 1, 1).
 
 **Step 3 — Verification against an independent algorithm.** On 20 000 simulated customers (same random numbers) the event-list engine and the Kiefer–Wolfowitz recursion agree to the last digit: the largest difference in any waiting time is **0.0** for both $`c=4`$ and $`c=5`$.
 
@@ -266,6 +288,69 @@ The 10-activity network of Chapter 9 (Examples 9.1–9.2) with triangular durati
 * G, H and J are always critical; **A and D are critical in 77 % of projects and B and E in 23 %**: the path B → E → G → H → J (18 days) is a real competitor. C, F and I are never critical here.
 * **What-if with CRN.** Shortening activity D by one day (all three estimates reduced by 1) changes the mean duration by {{PERT_WHATIF}}. The saving is only about 0.64 days, not 1, because the path through B and E takes over; deterministic CPM would claim the full day.
 
+### Example 17.9 — Lindley's recursion by hand (and why it agrees with the event list)
+
+The data of Example 17.3: interarrival times $`A_2,\dots,A_5=1,3,1,4`$ min (arrivals at 2, 3, 6, 7, 11), service times $`S_1,\dots,S_5=3,2,1,4,2`$ min.
+
+**Step 1 — Start.** $`W_1=0`$ (the first customer finds the server idle).
+
+**Step 2 — Recursion $`W_{n+1}=\max\{0,W_n+S_n-A_{n+1}\}`$.**
+
+| $`n`$ | $`W_n`$ | $`S_n`$ | $`A_{n+1}`$ | $`W_n+S_n-A_{n+1}`$ | $`W_{n+1}`$ |
+|---|---|---|---|---|---|
+| 1 | 0 | 3 | 1 | 2 | 2 |
+| 2 | 2 | 2 | 3 | 1 | 1 |
+| 3 | 1 | 1 | 1 | 1 | 1 |
+| 4 | 1 | 4 | 4 | 1 | 1 |
+
+**Step 3 — Result.** $`W=(0,2,1,1,1)`$, mean $`1.0`$ min — identical to the event-list solution of Example 17.3 (and to the engine's output).
+
+**Step 4 — Why they must agree.** In both, customer $`n+1`$ starts service at $`\max\{t_{n+1},\,t_n+W_n+S_n\}`$ (arrival or departure of its predecessor, whichever is later) — the event list finds this by processing events in time order, the recursion by algebra. A mismatch would signal a bug in the engine.
+
+### Example 17.10 — What the Monte Carlo loop computes: the Chapter 14 plans, scenario by scenario
+
+Net cost of plan $`x`$ in demand $`d`$ (Chapter 14 data $`c=(4,5)`$, $`q=(9,12)`$, $`v=(2,3)`$):
+
+```math
+z(x,d)=\sum_{i=1}^2\Big[c_ix_i+q_i\,(d_i-x_i)^+-v_i\,(x_i-d_i)^+\Big].
+```
+
+**Step 1 — Plan RP $`x=(100,100)`$, low demand $`d=(60,40)`$.** Production $`4(100)+5(100)=900`$; no shortage; leftover $`(40,60)`$ sold at salvage: $`-(2\cdot40+3\cdot60)=-260`$. Cost $`=900-260=640`$.
+
+**Step 2 — Same plan, medium demand $`d=(100,80)`$.** Production 900; leftover $`(0,20)`$: $`-3\cdot20=-60`$. Cost $`=840`$.
+
+**Step 3 — Same plan, high demand $`d=(140,120)`$.** Production 900; shortages $`(40,20)`$: $`9\cdot40+12\cdot20=600`$. Cost $`=1500`$.
+
+**Step 4 — Expected cost** with probabilities $`(0.3,0.4,0.3)`$: $`0.3(640)+0.4(840)+0.3(1500)=192+336+450=978`$ ✓ (the value of Chapter 14).
+
+**Step 5 — The other plans in the same way:**
+
+| Plan $`x`$ | low | medium | high | expected |
+|---|---|---|---|---|
+| RP $`(100,100)`$ | 640 | 840 | 1500 | 978 |
+| EEV $`(100,80)`$ | 600 | 800 | 1640 | 992 |
+| CVaR plan $`(140,80)`$ | 680 | 880 | 1440 | 988 |
+
+**Step 6 — From three scenarios to simulation.** Replace the three scenarios by $`n`$ random demand pairs drawn from a continuous distribution and average $`z(x,d_i)`$ — exactly the loop of Example 17.7. Using the **same** draws $`d_i`$ for all plans makes the cost differences (for example $`16.5`$ for EEV $`-`$ RP) far more precise than independent draws would.
+
+> **Result.** The scenario table reproduces the Chapter 14 values 978, 992, 988; the high scenario is where the plans differ most (1 440 versus 1 640), which is why the risk measure CVaR ranks them differently from the expected cost.
+
+### Example 17.11 — One simulated PERT project, by hand
+
+Chapter 9 network with triangular durations $`(a,m,b)`$; here every activity is symmetric ($`m=(a+b)/2`$), so $`F^{-1}(u)=a+\sqrt{u(b-a)(m-a)}`$ for $`u<\tfrac12`$ and $`b-\sqrt{(1-u)(b-a)(b-m)}`$ for $`u\ge\tfrac12`$.
+
+**Step 1 — Draw one uniform number per activity and invert.** For D ($`a,m,b=3,5,7`$) with $`u=0.85`$: $`7-\sqrt{0.15\cdot4\cdot2}=7-\sqrt{1.2}=5.905`$; for G ($`4,6,8`$) with $`u=0.2`$: $`4+\sqrt{0.2\cdot4\cdot2}=4+\sqrt{1.6}=5.265`$; with $`u=0.5`$ the duration equals the mode.
+
+**Step 2 — Forward pass** (earliest start = latest earliest-finish of the predecessors):
+
+{{PERT_DRAW_TAB}}
+
+**Step 3 — Project duration** $`=EF_J=`$ **{{PERT_DRAW_T}}** days.
+
+**Step 4 — Critical path** (trace back from J through the predecessor whose finish equals the start): {{PERT_DRAW_PATH}}.
+
+> **Result.** In this simulated project the longest path is **{{PERT_DRAW_PATH}}**, not the PERT path A–D–G–H–J, and the duration {{PERT_DRAW_T}} exceeds the deterministic 19 days: one concrete instance of the merge-event bias seen in Example 17.8. A full simulation repeats this forward pass 200 000 times.
+
 ## 6. Computational implementation
 
 **Python (NumPy/SciPy)** — `code/sim_tools.py`
@@ -289,6 +374,8 @@ diff = kw_waits(4, ia, sv).mean() - kw_waits(5, ia, sv).mean()
 # inverse-transform triangular durations for a PERT network
 dur = tri_inv(rng.random(100000), 2, 3, 4)
 ```
+
+The derivations and hand-worked numericals of Sections 4–5 (exact fractions, tables, identities) are checked by `code/derivation_checks.py`; all its assertions pass.
 
 **Verified output** (`python code/ch17_examples.py`; experiments are run once with `python code/ch17_experiment.py mc|des|fit|warm|crn|cover|cost|pert|vr2` and cached):
 

@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 from mo_tools import *
 from generate_figures import BLUE, ORANGE, GREEN, RED, GREY, PURPLE, feasible_polygon
-from handwritten_cards import card
+from handwritten_cards import card, RECORD
+from numerical_steps import steps_md
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "images"); W = os.path.join(HERE, "..")
 def save(n): plt.savefig(os.path.join(OUT, n), bbox_inches="tight", facecolor="white"); plt.close()
 R = {}; f = lambda x, d=2: f"{x:.{d}f}"
@@ -130,14 +131,14 @@ for j, (kind, ttl) in enumerate(((1, "convex front"), (2, "non-convex front"))):
 fig.suptitle("Figure 15.9 — Problem P15.8: coverage of the two methods"); save("fig15_coverage.png")
 # =============================================================== Handwritten cards
 x, fv = eps_constraint_lp(C, A, b, 0, {1: 60})
-Lc = [("given", r"Given: max $f_1=3x_1+x_2$  s.t.  $x_1+x_2\leq40$,  $2x_1+x_2\leq60$,  and  $f_2=x_1+3x_2\geq 60$ (eps = 60)"),
+Lc = [("given", r"Given: max $f_1=3x_1+x_2$  s.t.  $x_1+x_2\leq40$,  $2x_1+x_2\leq60$,  and  $f_2=x_1+3x_2\geq\varepsilon=60$"),
       ("step", "Step 1 — guess which constraints bind"), ("eq", r"$f_2=60$ and machine $2x_1+x_2=60$  (profit pushes $x_1$ up)"),
       ("step", "Step 2 — solve the pair"), ("eq", r"$2(x_1+3x_2=60)-(2x_1+x_2=60)\Rightarrow 5x_2=60$,   $x_2=12$,   $x_1=24$"),
       ("step", "Step 3 — check the other constraint"), ("eq", r"wood: $24+12=36\leq40$  $\checkmark$"),
       ("step", "Step 4 — read off the objectives"), ("eq", r"$f_1=3(24)+12=" + f"{fv[0]:.0f}" + r"$,   $f_2=24+3(12)=" + f"{fv[1]:.0f}" + r"$"),
-      ("ok", r"trade-off rate $=\frac{1}{5}$: raising eps by 1 costs Rs 200 of profit  $\checkmark$  (matches $f_1=90-\frac{eps-30}{5}$)"),
+      ("ok", r"trade-off rate $=\frac{1}{5}$: raising $\varepsilon$ by 1 costs ₹200 of profit  $\checkmark$  (matches $f_1=90-\frac{\varepsilon-30}{5}$)"),
       ("box", r"Pareto point $(f_1,f_2)=(84,60)$  at  $x=(24,12)$")]
-card("fig15_card_eps.png", "Ex 15.2 — epsilon-constraint, by hand", Lc, OUT)
+card("fig15_card_eps.png", "Ex 15.2 — ε-constraint, by hand", Lc, OUT)
 Lg = [("given", r"Given: goals $8x_1+4x_2\geq160$,  $900x_1+400x_2\leq15000$,  $x_1+x_2\leq28$;   hard: $x_2\leq40$"),
       ("step", "Step 1 — add deviation variables"), ("eq", r"$8x_1+4x_2+d_1^--d_1^+=160$,   $900x_1+400x_2+d_2^--d_2^+=15000$,   $x_1+x_2+d_3^--d_3^+=28$"),
       ("step", "Step 2 — keep only the unwanted ones"), ("eq", r"under-cover $d_1^-$,  over-cost $d_2^+$,  over-staff $d_3^+$"),
@@ -199,6 +200,7 @@ for s_ in (0.01, 0.1, 0.5, 2, 10, 100):
     rows.append((s_, vec(x_), vec(xc, 2), vec(xe, 0)))
 R['P159_TAB'] = tab(["Scale $`s`$ ($`f_2=s(x_1+3x_2)`$)", "Equal-weight WS plan", "Normalised $`L_\\infty`$ plan", "ε-constraint with $`\\varepsilon=60s`$"], rows)
 # fill template
+for k_, (t_, l_) in RECORD.items(): R['STEPS_' + k_[:-4]] = steps_md(t_, l_)
 tpl = open(os.path.join(HERE, "ch15_template.md")).read()
 for k, v in R.items(): tpl = tpl.replace("{{" + k + "}}", str(v))
 print("unfilled:", re.findall(r"\{\{(\w+)\}\}", tpl)); open(os.path.join(W, "Ch15-Multiobjective-Optimisation.md"), "w").write(tpl)

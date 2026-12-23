@@ -2,7 +2,7 @@
 
 Welcome! This wiki teaches **Operations Research (OR)** from first principles to research practice. Every chapter has the same shape — motivation, real-world use, diagrams, mathematics, **long step-by-step worked numericals**, verified Python code, interpretation, limitations, graded practice problems with **complete solutions**, and clickable references.
 
-> **Draft 10 status:** Chapters **1–18** are complete (200 figures, 126 worked examples, 153 practice problems — every solution sits directly under its problem). Chapter 19 is scaffolded with their scope and will be filled in over the next drafts.
+> **Draft 12 status:** **All 19 chapters are complete** (195 figures, 146 worked examples, 162 practice problems — every solution sits directly under its problem). Chapters 13–19 use typeset step-by-step numericals, derivations and verified numbers (no handwriting-style images).
 
 ## How to use this wiki
 
@@ -40,7 +40,7 @@ flowchart LR
 | 16 | [Heuristics and Metaheuristics](Ch16-Heuristics-Metaheuristics) | ✅ written |
 | 17 | [Simulation and Stochastic Modelling](Ch17-Simulation) | ✅ written |
 | 18 | [Forecasting and Decision Support Systems](Ch18-Forecasting-and-DSS) | ✅ written |
-| 19 | [Computational Experiments and Research Methodology](Ch19-Computational-Experiments) | 🚧 planned |
+| 19 | [Computational Experiments and Research Methodology](Ch19-Computational-Experiments) | ✅ written |
 
 How the original course units map onto these chapters is on the [Syllabus Map](Syllabus-Map).
 

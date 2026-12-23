@@ -149,6 +149,26 @@ Both are computed by hand in Example 15.3; the full algorithm (selection, crosso
 | Strict ranking of objectives | lexicographic |
 | Black-box, many objectives | NSGA-II or similar |
 
+### 4.11 Derivations
+
+**(a) The trade-off rate is the multiplier of the ε-constraint.** Let $`\phi(\varepsilon)=\max\{f_1(x):x\in X,\ f_2(x)\ge\varepsilon\}`$. For an LP with the constraint $`f_2(x)\ge\varepsilon`$ written as $`-f_2(x)\le-\varepsilon`$, strong duality gives $`\phi(\varepsilon)=\min_{y\ge0}\{b^\top y-\varepsilon\,y_{\varepsilon}\}`$ over dual-feasible $`y`$, where $`y_\varepsilon`$ is the multiplier of that row. While the optimal basis (and so the optimal dual vertex $`y^*`$) does not change, $`\phi`$ is linear in $`\varepsilon`$ and
+
+```math
+\phi'(\varepsilon)=-y^*_{\varepsilon}\quad\Longrightarrow\quad \text{trade-off rate}=-\frac{d f_1^*}{d f_2}=y^*_\varepsilon .
+```
+
+At a kink of the front the dual vertex changes, so the rate jumps; the slope of the front is monotone (concave front for a maximisation LP), which is why the rate rises from 1/5 to 1 in Example 15.2. Example 15.7 carries out this derivation by hand.
+
+**(b) Weighted-sum breakpoints in general.** Vertices $`v_a,v_b`$ with images $`(f_1^a,f_2^a),(f_1^b,f_2^b)`$ tie under weights $`w`$ when $`w_1f_1^a+w_2f_2^a=w_1f_1^b+w_2f_2^b`$, i.e.
+
+```math
+\frac{w_1}{w_2}=-\frac{f_2^a-f_2^b}{f_1^a-f_1^b}
+```
+
+— minus the slope of the edge in objective space. Between two breakpoints exactly one vertex wins; the breakpoints are the negative slopes of the front's edges (here $`5`$ and $`1`$, giving $`w_1=5/6`$ and $`1/2`$).
+
+**(c) Hypervolume of the two test fronts.** With reference point $`(1,1)`$ and a front $`f_2=g(f_1)`$, the dominated area is $`\int_0^1(1-g(f_1))\,df_1`$. For $`g=1-\sqrt{f_1}`$: $`\int_0^1\sqrt t\,dt=\tfrac23`$; for $`g=1-f_1^2`$: $`\int_0^1t^2\,dt=\tfrac13`$. For $`N`$ points $`(t_i,g(t_i))`$ sorted by $`t`$ the staircase area is $`\sum_i(t_{i+1}-t_i)(1-g(t_i))`$ with $`t_{N+1}=1`$; two end points $`(0,1),(1,0)`$ give $`(1-0)(1-1)+0=0`$, which is why the weighted sum has hypervolume 0 on the non-convex front (Problem P15.8).
+
 ## 5. Worked numerical examples
 
 > **The workshop problem (Examples 15.1, 15.2, 15.5).** A workshop makes $`x_1`$ tables and $`x_2`$ stools. Wood limits $`x_1+x_2\le40`$, machine hours limit $`2x_1+x_2\le60`$. Objective 1 is **profit** $`f_1=3x_1+x_2`$ (₹ '000); objective 2 is **employment** $`f_2=x_1+3x_2`$ (worker-days, stools are labour-intensive). Both are maximised.
@@ -200,9 +220,7 @@ On the edge B–C ($`30\le\varepsilon\le80`$): $`f_1=90-\dfrac{\varepsilon-30}{5
 
 **Step 3 — By hand (one ε).**
 
-![Handwritten card — ε-constraint](images/fig15_card_eps.png)
-
-*Handwritten card for $`\varepsilon=60`$: guess the binding constraints, solve the pair, check the other constraint, read the objectives, and cross-check with the trade-off rate.*
+{{STEPS_fig15_card_eps}}
 
 **Lexicographic variant.** Maximising $`f_1`$ first gives B $`=(90,30)`$ uniquely, so the second objective changes nothing; maximising $`f_2`$ first gives D $`=(40,120)`$. Lexicographic optimisation just returns the two ends of the front.
 
@@ -215,6 +233,10 @@ Eight candidate plans, **both objectives minimised**:
 **Step 1 — Dominance.** $`P_6=(3,8)`$ is dominated by $`P_2=(2,6)`$; $`P_7=(6,6)`$ is dominated by $`P_2`$, $`P_3`$, $`P_4`$. The other six are Pareto optimal.
 
 **Step 2 — Which Pareto points can a weighted sum reach?** Only plans on the **lower convex hull**. $`P_3=(4,5)`$ lies above the segment $`P_2P_4`$ (the segment has slope $`-1`$, so at $`f_1=4`$ it is at $`f_2=6-2=4<5`$) and $`P_5=(8,2)`$ lies above $`P_4P_8`$ (slope $`-\tfrac12`$, so at $`f_1=8`$ it is at $`3-1.5=1.5<2`$). No positive weight ever selects them (a sweep of 20 000 weight angles confirms). They are Pareto optimal and **unsupported**; an ε-constraint solve (minimise $`f_1`$ subject to $`f_2\le5`$) finds $`P_3`$ immediately.
+
+![Figure 15.5](images/fig15_nonconvex.png)
+
+*Figure 15.5 — left: on a non-convex front 21 weights find only the two end points while 21 ε-constraint runs find 21 distinct points (Problem P15.8); right: the unsupported Pareto points $`P_3`$ and $`P_5`$ of this example lie above the lower convex hull, so no weight can select them.*
 
 **Step 3 — NSGA-II ranking.** Front 1 is the six non-dominated plans, front 2 is $`\{P_6,P_7\}`$. Crowding distances inside front 1 (sorted lists: by $`f_1`$: $`P_1,P_2,P_3,P_4,P_5,P_8`$, range 8; by $`f_2`$: $`P_8,P_5,P_4,P_3,P_2,P_1`$, range 9):
 
@@ -242,9 +264,7 @@ x_1+x_2+d_3^--d_3^+&=28 &&\text{(penalise }d_3^+)
 
 **Step 2 — Preemptive solution.** Goal 1 can be met exactly. On the line $`8x_1+4x_2=160`$, $`x_1=20-x_2/2`$, so cost $`=18\,000-50x_2`$ and agents $`=20+x_2/2`$. Goal 2 pushes $`x_2`$ up to its hard limit 40: cost ₹16 000, over budget by 1 000 (even the cheapest way of getting 160 hours exceeds ₹15 000). With $`x=(0,40)`$ fixed, goal 3 is missed by $`40-28=12`$ agents.
 
-![Handwritten card — goal programming](images/fig15_card_gp.png)
-
-*Handwritten card: deviation variables and the three priority levels in order.*
+{{STEPS_fig15_card_gp}}
 
 **Step 3 — Weighted solution depends on the weights.** Along the hours line the penalty is $`0.01\,(\text{over-cost})+w_3\,(\text{over-staff})`$; its slope on $`16\le x_2\le40`$ is $`-0.5+w_3/2`$, so $`w_3<1`$ prefers 40 part-timers, $`w_3>1`$ prefers 16, and $`w_3=1`$ is a tie.
 
@@ -294,6 +314,64 @@ Use the Chapter 13 funds: expected returns 11 %, 15 %, 7 %; volatilities 16 %, 2
 * The gold fund alone (7 %, 14 %) is dominated by the minimum-risk portfolio (return {{GMV_RET}} %, risk {{GMV_SD}} %): that portfolio has **higher return and lower risk**. Efficient portfolios exist only for return $`\ge`$ {{GMV_RET}} %.
 * Above 13 % each extra percentage point of return costs several points of risk (the front steepens towards the all-mid-cap end).
 
+### Example 15.7 — The ε-constraint front of the workshop problem derived by hand
+
+The two edges of the front are obtained without a solver by solving the binding constraints as functions of ε.
+
+**Step 1 — Edge B–C ($`30\le\varepsilon\le80`$): binding rows are employment $`x_1+3x_2=\varepsilon`$ and machine $`2x_1+x_2=60`$.** From the second, $`x_2=60-2x_1`$. Substituting into the first: $`x_1+180-6x_1=\varepsilon`$, so
+
+```math
+x_1=\frac{180-\varepsilon}{5}=36-\frac\varepsilon5,\qquad x_2=60-2x_1=\frac{2\varepsilon}{5}-12 .
+```
+
+**Step 2 — Profit.** $`f_1=3x_1+x_2=108-\tfrac{3\varepsilon}5+\tfrac{2\varepsilon}5-12=96-\dfrac\varepsilon5`$ (equal to $`90-\tfrac{\varepsilon-30}5`$ of Example 15.2).
+
+**Step 3 — Range of validity.** $`x_2\ge0\Rightarrow\varepsilon\ge30`$; wood: $`x_1+x_2=24+\tfrac\varepsilon5\le40\Rightarrow\varepsilon\le80`$.
+
+**Step 4 — Edge C–D ($`80\le\varepsilon\le120`$): binding rows are wood $`x_1+x_2=40`$ and employment.** $`x_1+3(40-x_1)=\varepsilon\Rightarrow x_1=60-\tfrac\varepsilon2,\ x_2=\tfrac\varepsilon2-20`$, and $`f_1=3x_1+x_2=160-\varepsilon`$. Validity: $`x_1\ge0\Rightarrow\varepsilon\le120`$; machine $`2x_1+x_2=100-\tfrac\varepsilon2\le60\Rightarrow\varepsilon\ge80`$.
+
+**Step 5 — Dual check of the trade-off rate (edge B–C).** Dual of $`\max\,3x_1+x_2`$ s.t. $`2x_1+x_2\le60`$ and $`-x_1-3x_2\le-\varepsilon`$:
+
+```math
+\min\ 60y_1-\varepsilon y_2\quad\text{s.t.}\quad 2y_1-y_2\ge3,\quad y_1-3y_2\ge1,\quad y\ge0 .
+```
+
+Both dual constraints are tight at the optimum (both primal variables are positive): $`y_1=1+3y_2`$ and $`2+6y_2-y_2=3\Rightarrow y_2=\tfrac15,\ y_1=\tfrac85`$. Dual value $`60\cdot\tfrac85-\tfrac\varepsilon5=96-\tfrac\varepsilon5`$ — equal to the primal value ✓ — and the multiplier of the employment row is $`y_2=\tfrac15`$: **one extra worker-day costs 1/5 profit unit (₹200)**.
+
+**Step 6 — Dual check on edge C–D.** With wood ($`y_w`$) and employment ($`y_2`$): $`y_w-y_2=3`$, $`y_w-3y_2=1`$ give $`y_2=1,\ y_w=4`$; dual value $`40\cdot4-\varepsilon=160-\varepsilon`$ ✓, rate $`1`$ (₹1 000 per worker-day).
+
+> **Result.** $`f_1^*(\varepsilon)=96-\varepsilon/5`$ on $`[30,80]`$ and $`160-\varepsilon`$ on $`[80,120]`$; the kink at $`\varepsilon=80`$ is the vertex C; the trade-off rates are the dual values $`1/5`$ and $`1`$.
+
+### Example 15.8 — The efficient portfolio at 11 % return, solved exactly by KKT
+
+Data of Chapter 13: $`\mu=(0.11,0.15,0.07)`$, covariance $`\Sigma`$ with entries $`\Sigma_{ij}=\sigma_i\sigma_j\rho_{ij}`$:
+
+```math
+\Sigma=\begin{pmatrix}0.0256&0.0280&0.00224\\0.0280&0.0625&0.00175\\0.00224&0.00175&0.0196\end{pmatrix}.
+```
+
+**Step 1 — Problem.** $`\min x^\top\Sigma x`$ s.t. $`\mathbf 1^\top x=1`$, $`\mu^\top x\ge0.11`$, $`x\ge0`$. Guess that the return constraint binds and $`x>0`$ (check afterwards).
+
+**Step 2 — Lagrange conditions** for the equality version ($`\lambda_1`$ for the budget, $`\lambda_2`$ for the return):
+
+```math
+2\Sigma x-\lambda_1\mathbf 1-\lambda_2\mu=0,\qquad \mathbf 1^\top x=1,\qquad \mu^\top x=0.11 .
+```
+
+**Step 3 — Solve the $`5\times5`$ linear system** (exact fractions):
+
+```math
+x=\Big(\tfrac{157}{419},\ \tfrac{131}{419},\ \tfrac{131}{419}\Big)=(0.37470,\ 0.31265,\ 0.31265),\qquad \lambda_1=-0.02534,\quad\lambda_2=\tfrac{483211}{838000}=0.5766 .
+```
+
+**Step 4 — Check the guess.** All weights are positive ✓ (so $`x\ge0`$ is inactive) and $`\lambda_2>0`$ ✓ (the sign required for a "$`\ge`$" constraint: the return constraint really binds and is "worth" 0.58 units of variance per unit of return).
+
+**Step 5 — Verify the constraints.** $`\tfrac{157+131+131}{419}=1`$ ✓; $`0.11\cdot\tfrac{157}{419}+0.15\cdot\tfrac{131}{419}+0.07\cdot\tfrac{131}{419}=\tfrac{17.27+19.65+9.17}{419}=\tfrac{46.09}{419}=0.11`$ ✓.
+
+**Step 6 — Risk.** $`x^\top\Sigma x=\tfrac{49879}{2618750}=0.019047`$, so $`\sigma=\sqrt{0.019047}=13.80\,\%`$, exactly the value of the table in Example 15.6 (the index fund alone has 16 %).
+
+> **Result.** Efficient portfolio at 11 %: $`(37.47\,\%,\ 31.27\,\%,\ 31.27\,\%)`$, $`\sigma=13.80\,\%`$; the multiplier $`\lambda_2=0.5766`$ is the slope of variance against required return: $`d(\sigma^2)/dr=\lambda_2`$, i.e. $`d\sigma/dr=\lambda_2/(2\sigma)=2.09`$ (about 2.1 percentage points of risk per additional percentage point of return at this point of the frontier).
+
 ## 6. Computational implementation
 
 **Python (SciPy/HiGHS)** — `code/mo_tools.py`, `code/ch15_examples.py`
@@ -316,6 +394,8 @@ x, dminus, dplus = goal_programming(Ag, tg, sense, [[0, 1]], [40], weights=[10, 
 P = [(1, 10), (2, 6), (4, 5), (5, 3), (8, 2), (3, 8), (6, 6), (9, 1)]
 fronts = nondominated_sort(P)                            # NSGA-II ranking
 ```
+
+The derivations and hand-worked numericals of Sections 4–5 (exact fractions, tables, identities) are checked by `code/derivation_checks.py`; all its assertions pass.
 
 **Verified output** (`python code/ch15_examples.py`):
 

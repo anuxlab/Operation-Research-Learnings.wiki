@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 from scipy.stats import wilcoxon, mannwhitneyu
 from meta_tools import *
 from generate_figures import BLUE, ORANGE, GREEN, RED, GREY, PURPLE
-from handwritten_cards import card
+from handwritten_cards import card, RECORD
+from numerical_steps import steps_md
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "images"); W = os.path.join(HERE, ".."); RES = os.path.join(W, "code", "ch16_results")
 def save(n): plt.savefig(os.path.join(OUT, n), bbox_inches="tight", facecolor="white"); plt.close()
 load = lambda n: json.load(open(os.path.join(RES, n + ".json")))
@@ -172,6 +173,25 @@ R['SA_KNAP50K'] = f(np.mean([knap_sa(list(map(int, v3)), list(map(int, w3)), W3,
 D15_ = euclid(random_instance(15, 1)); aco15 = [aco(D15_, np.random.default_rng(s), ants=10, iters=100)[0] for s in range(10)]; aco6 = [aco(D6, np.random.default_rng(s), ants=10, iters=50)[0] for s in range(10)]
 R['ACO_TXT'] = f"on S6 the optimum 59 was found in {sum(1 for v in aco6 if v <= 59 + 1e-9)}/10 runs; on B15 the best tour length was {min(aco15):.2f} (exact {ex15:.2f}), mean {np.mean(aco15):.2f}, optimum found in {sum(1 for v in aco15 if v <= ex15 + 1e-6)}/10 runs."
 # fill template
+# ---- Example 16.8: 1-tree with node penalties on the 4-city instance
+import itertools
+D4 = np.array([[0, 5, 20, 10], [5, 0, 16, 14], [20, 16, 0, 25], [10, 14, 25, 0.]])
+def onetree_detail(D, pi):
+    n = len(D); Wm = D + pi[:, None] + pi[None]; es = sorted((Wm[i, j], i, j) for i in range(1, n) for j in range(i + 1, n)); par = list(range(n)); tree = []
+    def fnd(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    for w_, i, j in es:
+        if fnd(i) != fnd(j): par[fnd(i)] = fnd(j); tree.append((i + 1, j + 1, w_))
+    two = sorted((Wm[0, j], j) for j in range(1, n))[:2]; wt = sum(t[2] for t in tree) + sum(t[0] for t in two); return Wm, tree, two, wt, wt - 2 * pi.sum()
+bestpi = (0, None)
+for pi_ in itertools.product(range(-3, 4), repeat=4):
+    b_ = onetree_detail(D4, np.array(pi_, float))[4]
+    if b_ > bestpi[0] + 1e-9: bestpi = (b_, pi_)
+pi_b = np.array(bestpi[1], float); Wm, tree, two, wt, bnd = onetree_detail(D4, pi_b); assert bnd <= 56 + 1e-9
+R['OT_PI'] = "$`(" + ", ".join(f"{v:.0f}" for v in pi_b) + ")`$"; R['OT_TAB'] = tab(["", "1", "2", "3", "4"], [(f"**{i+1}**", *["–" if i == j else f"{Wm[i, j]:.0f}" for j in range(4)]) for i in range(4)])
+R['OT_MST'] = ", ".join(f"{a}–{b} ({w:.0f})" for a, b, w in tree); R['OT_C1'] = ", ".join(f"1–{j+1} ({w:.0f})" for w, j in two); R['OT_W'] = f"{wt:.0f}"; R['OT_SUM'] = f"{2*pi_b.sum():.0f}"; R['OT_BOUND'] = f"{bnd:.0f}"
+for k_, (t_, l_) in RECORD.items(): R['STEPS_' + k_[:-4]] = steps_md(t_, l_)
 tpl = open(os.path.join(HERE, "ch16_template.md")).read()
 for k_, v_ in R.items(): tpl = tpl.replace("{{" + k_ + "}}", str(v_))
 print("unfilled:", re.findall(r"\{\{(\w+)\}\}", tpl)); open(os.path.join(W, "Ch16-Heuristics-Metaheuristics.md"), "w").write(tpl)

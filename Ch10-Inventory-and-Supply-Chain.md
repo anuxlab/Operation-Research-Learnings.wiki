@@ -201,7 +201,7 @@ Order variability **grows** as one moves upstream. Even with i.i.d. retail deman
 
 ### Example 10.1 — Basic EOQ and robustness
 
-$`D=12\,000`$ units/yr, $`S=₹500`$ per order, unit cost ₹100, holding rate 20 % ⇒ $`h=₹20`$ per unit-year.
+$`D=12\,000`$ units/yr, $`S=\text{₹}500`$ per order, unit cost ₹100, holding rate 20 % ⇒ $`h=\text{₹}20`$ per unit-year.
 
 **Step 1 — Order quantity**
 
@@ -264,7 +264,7 @@ Same $`D=12\,000`$, $`S=500`$; holding rate 20 % of price. Price schedule: ₹10
 
 ### Example 10.3 — Economic production quantity (EPQ)
 
-$`D=12\,000`$/yr, production rate $`P=36\,000`$/yr, set-up $`S=₹800`$, $`h=₹20`$.
+$`D=12\,000`$/yr, production rate $`P=36\,000`$/yr, set-up $`S=\text{₹}800`$, $`h=\text{₹}20`$.
 
 ```math
 \begin{aligned}
@@ -282,7 +282,7 @@ TC^*&=\sqrt{2DSh\,(1-D/P)}=₹16,000.0
 
 ### Example 10.4 — EOQ with planned backorders
 
-Same data as Example 10.1 plus a backorder cost $`b=₹60`$ per unit-year.
+Same data as Example 10.1 plus a backorder cost $`b=\text{₹}60`$ per unit-year.
 
 ```math
 \begin{aligned}

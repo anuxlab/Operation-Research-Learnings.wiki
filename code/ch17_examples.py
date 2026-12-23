@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); L = lambda n: json.load(open(
 LAM, MU = 1 / 90, 1 / 240
 print("--- Example 17.1  Monte Carlo")
 m = L("mc"); print("pi: rmse vs 1.642/sqrt(n):", [(n, round(r, 5), round(t, 5)) for n, r, t in m["pi_rmse"]])
-P = np.array(m["card_pts"]); ins = (P ** 2).sum(1) <= 1; print("hand card: 8 points, inside =", int(ins.sum()), "-> pi_hat =", 4 * ins.sum() / 8)
+P = np.array(m["card_pts"]); ins = (P ** 2).sum(1) <= 1; print("hand example: 8 points, inside =", int(ins.sum()), "-> pi_hat =", 4 * ins.sum() / 8)
 print("--- Example 17.2  variance reduction for integral of e^x on [0,1] =", round(math.e - 1, 6)); v = m["vr"]
 print({k: v[k] for k in ("n", "R", "var_plain", "th_plain", "var_anti", "th_anti", "var_cv", "th_cv", "cstar", "rho2")}); print("variance ratios: antithetic", round(v["var_plain"] / v["var_anti"], 1), " control", round(v["var_plain"] / v["var_cv"], 1))
 print("--- Example 17.3  discrete-event engine"); d = L("des"); print("max |DES - Kiefer-Wolfowitz| waiting time, c=4 / c=5 (20 000 customers):", d["identical_c4"], d["identical_c5"]); print("hand trace waits:", d["hand"]["waits"], " second hand example:", d["hand2"])

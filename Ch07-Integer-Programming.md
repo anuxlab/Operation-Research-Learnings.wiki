@@ -491,7 +491,7 @@ Rolls of length 100 cm; pieces: widths $`45,36,31,14`$ with demands $`20,30,25,1
 **All maximal cutting patterns** (no further piece fits):
 
 | Pattern | 45 cm | 36 cm | 31 cm | 14 cm | Used | Waste |
-|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | 1 | 0 | 0 | 0 | 7 | 98 | 2 |
 | 2 | 0 | 0 | 1 | 4 | 87 | 13 |
 | 3 | 0 | 0 | 2 | 2 | 90 | 10 |

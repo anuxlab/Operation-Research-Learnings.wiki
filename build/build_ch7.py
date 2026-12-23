@@ -91,7 +91,7 @@ G.tsp(P,D,opt,(nnl,nn),"fig07_tsp.png","Example 7.6: six cities",two=(t2,f"After
 Lr=100; wd=[45,36,31,14]; dem=[20,30,25,15]
 allp=[p for p in itertools.product(*[range(Lr//x+1) for x in wd]) if 0<sum(a*b_ for a,b_ in zip(p,wd))<=Lr]
 maxp=[p for p in allp if all(sum(a*b_ for a,b_ in zip(tuple(p[k]+(1 if k==j else 0) for k in range(4)),wd))>Lr for j in range(4))]
-R['EX77_PAT']="\n".join(["| Pattern | "+" | ".join(f"{x} cm" for x in wd)+" | Used | Waste |","|---|---|---|---|---|"]+[f"| {k+1} | "+" | ".join(str(a) for a in p)+f" | {sum(a*b_ for a,b_ in zip(p,wd))} | {Lr-sum(a*b_ for a,b_ in zip(p,wd))} |" for k,p in enumerate(maxp)])
+R['EX77_PAT']="\n".join(["| Pattern | "+" | ".join(f"{x} cm" for x in wd)+" | Used | Waste |","|---|---|---|---|---|---|---|"]+[f"| {k+1} | "+" | ".join(str(a) for a in p)+f" | {sum(a*b_ for a,b_ in zip(p,wd))} | {Lr-sum(a*b_ for a,b_ in zip(p,wd))} |" for k,p in enumerate(maxp)])
 cols=[(2,0,0,0),(0,2,0,0),(0,0,3,0),(0,0,0,7)]; cg=[]
 for it in range(1,12):
     Pm=np.array(cols).T; r=linprog(np.ones(len(cols)),A_ub=-Pm,b_ub=-np.array(dem),method='highs'); y=-r.ineqlin.marginals

@@ -225,7 +225,7 @@ With $`Z=7A+5B`$, evaluate the candidates: $`(5,0)=35`$, $`(4,1)=33`$, $`(3,2)=3
 
 ### Example 1.2 — The systems approach: sub-optimisation (lot sizing)
 
-**Problem.** A plant needs $`D=1200`$ units/year. Each production run costs a fixed set-up $`S=₹200`$. Holding one unit in stock for a year costs $`h=₹2`$. Assume constant demand and instantaneous replenishment, so average stock is $`q/2`$ when each run makes $`q`$ units. The production manager wants to **minimise set-ups** (⇒ one run, $`q=1200`$). The stores manager wants to **minimise holding** (⇒ very small $`q`$). What should the *company* do?
+**Problem.** A plant needs $`D=1200`$ units/year. Each production run costs a fixed set-up $`S=\text{₹}200`$. Holding one unit in stock for a year costs $`h=\text{₹}2`$. Assume constant demand and instantaneous replenishment, so average stock is $`q/2`$ when each run makes $`q`$ units. The production manager wants to **minimise set-ups** (⇒ one run, $`q=1200`$). The stores manager wants to **minimise holding** (⇒ very small $`q`$). What should the *company* do?
 
 **Step 1 — System objective.** Total annual cost = set-up cost + holding cost:
 
@@ -519,7 +519,7 @@ f(5.5)=20(5.5)+10(2.5)+30(1.5)+40(4.5)=110+25+45+180=360
 
 #### P1.4 — Sub-optimisation (EOQ)
 
-$`D=2400`$ units/yr, $`S=₹50`$ per run, $`h=₹1.25`$ per unit-year.
+$`D=2400`$ units/yr, $`S=\text{₹}50`$ per run, $`h=\text{₹}1.25`$ per unit-year.
 Compute the EOQ, its cost, the cost of a single annual run, and the percentage saving.
 
 <details><summary><b>Show solution</b></summary>

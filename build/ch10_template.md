@@ -201,7 +201,7 @@ Order variability **grows** as one moves upstream. Even with i.i.d. retail deman
 
 ### Example 10.1 — Basic EOQ and robustness
 
-$D=12\,000$ units/yr, $S=₹500$ per order, unit cost ₹100, holding rate 20 % ⇒ $h=₹20$ per unit-year.
+$D=12\,000$ units/yr, $S=\text{₹}500$ per order, unit cost ₹100, holding rate 20 % ⇒ $h=\text{₹}20$ per unit-year.
 
 **Step 1 — Order quantity**
 
@@ -239,7 +239,7 @@ Robustness formula: $\tfrac12\left(\tfrac{1000}{774.6}+\tfrac{774.6}{1000}\right
 
 ### Example 10.2 — All-units quantity discount
 
-Same $D=12\,000$, $S=500$; holding rate 20 % of price. Price schedule: ₹100 for $Q<500$; ₹96 for $500\le Q<1000$; ₹92 for $Q\ge1000$.
+Same $D=12\,000$, $S=500$; holding rate 20 % of price. Price schedule: \text{₹}100 for $Q<500$; \text{₹}96 for $500\le Q<1000$; \text{₹}92 for $Q\ge1000$.
 
 **Procedure:** for each price compute its EOQ; if the EOQ lies below the range use the lower end of the range; if above, use the largest allowed quantity in the range; then compare **total** costs (including purchase cost).
 
@@ -259,7 +259,7 @@ Same $D=12\,000$, $S=500$; holding rate 20 % of price. Price schedule: ₹100 fo
 
 ### Example 10.3 — Economic production quantity (EPQ)
 
-$D=12\,000$/yr, production rate $P=36\,000$/yr, set-up $S=₹800$, $h=₹20$.
+$D=12\,000$/yr, production rate $P=36\,000$/yr, set-up $S=\text{₹}800$, $h=\text{₹}20$.
 
 ```math
 \begin{aligned}
@@ -271,13 +271,13 @@ TC^*&=\sqrt{2DSh\,(1-D/P)}=₹{{EX103_TC}}
 ```
 
 * Production run length $Q^*/P={{EX103_TP}}$ days; cycle length $Q^*/D={{EX103_T}}$ days.
-* *Comparison:* if replenishment were instantaneous (plain EOQ with the same $S=800$) the lot would be {{EX103_EOQ}} and cost ₹{{EX103_EOQTC}}. Because stock builds up only at rate $P-D$, the average inventory is lower, so the EPQ is **larger** than the EOQ but costs **less**.
+* *Comparison:* if replenishment were instantaneous (plain EOQ with the same $S=800$) the lot would be {{EX103_EOQ}} and cost \text{₹}{{EX103_EOQTC}}. Because stock builds up only at rate $P-D$, the average inventory is lower, so the EPQ is **larger** than the EOQ but costs **less**.
 
 ---
 
 ### Example 10.4 — EOQ with planned backorders
 
-Same data as Example 10.1 plus a backorder cost $b=₹60$ per unit-year.
+Same data as Example 10.1 plus a backorder cost $b=\text{₹}60$ per unit-year.
 
 ```math
 \begin{aligned}
@@ -346,7 +346,7 @@ C_u=100-40=60,\quad C_o=40-10=30,\quad\text{critical ratio}=\frac{60}{90}={{EX10
 z=\Phi^{-1}({{EX106_CR}})={{EX106_Z}},\qquad Q^*=200+{{EX106_Z}}\times40={{EX106_Q}}
 ```
 
-Expected profit at $Q^*$: ₹{{EX106_PROF}} (ordering the mean, 200, gives ₹{{EX106_P200}}). **Simulation** (2 million demand draws): profit at $Q^*$ ≈ ₹{{EX106_SIM}}; the best integer order in the simulation is {{EX106_SIMBEST}} ✓.
+Expected profit at $Q^*$: \text{₹}{{EX106_PROF}} (ordering the mean, 200, gives \text{₹}{{EX106_P200}}). **Simulation** (2 million demand draws): profit at $Q^*$ ≈ ₹{{EX106_SIM}}; the best integer order in the simulation is {{EX106_SIMBEST}} ✓.
 
 **(b) Discrete demand** (hand-checkable). Cost 40, price 70, salvage 25 ($C_u=30$, $C_o=15$, ratio $=0.667$). Demand: 10, 11, 12, 13, 14, 15 with probabilities 0.10, 0.15, 0.25, 0.25, 0.15, 0.10.
 
@@ -488,7 +488,7 @@ pooling: 4 separate 394.8 vs central 197.4
 
 #### P10.1 — EOQ
 
-A store sells $D=9000$ units a year; ordering costs ₹75, holding ₹3.6 per unit-year. Find $Q^*$, $TC^*$, the number of orders, the cycle in days, and the cost if it orders 400 at a time.
+A store sells $D=9000$ units a year; ordering costs \text{₹}75, holding \text{₹}3.6 per unit-year. Find $Q^*$, $TC^*$, the number of orders, the cycle in days, and the cost if it orders 400 at a time.
 
 <details><summary><b>Show solution</b></summary>
 
@@ -518,7 +518,7 @@ TC(400)=\frac{9000(75)}{400}+\frac{3.6(400)}{2}=1687.5+720=₹{{P101_Q400}}\quad
 
 #### P10.2 — Quantity discounts
 
-$D=9000$, $S=75$, holding rate 15 % of price. Prices: ₹25 for $Q<200$; ₹24 for $200\le Q<500$; ₹23 for $Q\ge500$. Find the best quantity.
+$D=9000$, $S=75$, holding rate 15 % of price. Prices: \text{₹}25 for $Q<200$; \text{₹}24 for $200\le Q<500$; \text{₹}23 for $Q\ge500$. Find the best quantity.
 
 <details><summary><b>Show solution</b></summary>
 

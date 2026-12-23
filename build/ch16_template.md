@@ -116,9 +116,38 @@ Because the algorithms are random, a single run proves nothing. A defensible com
 6. **Performance profiles** (Dolan–Moré): for each instance and method compute the ratio $`r_{ps}=L_{ps}/\min_sL_{ps}`$; the profile $`\rho_s(\tau)`$ is the fraction of instances with $`r_{ps}\le\tau`$. A curve that is higher is better, and its start is the fraction of "wins".
 7. **Parameter tuning on separate instances**, never on the test instance.
 
+### 4.10 Derivations
+
+**(a) The 2-opt move.** Deleting edges $`(a,b)`$ and $`(c,e)`$ of a tour $`\dots a\,b\dots c\,e\dots`$ splits it into two paths; reversing the path $`b\dots c`$ and reconnecting gives $`\dots a\,c\dots b\,e\dots`$. Only four edge lengths change (the interior of the reversed path keeps all its edges, with distances symmetric), so
+
+```math
+\Delta=\big(d_{ac}+d_{be}\big)-\big(d_{ab}+d_{ce}\big),
+```
+
+an $`O(1)`$ computation per move instead of $`O(n)`$ for recomputing the tour.
+
+**(b) The Held–Karp recurrence.** Fix city 1 as the start. Let $`C(S,j)`$ be the length of the shortest path that starts at city 1, visits every city of $`S\subseteq\{2,\dots,n\}`$ exactly once and ends at $`j\in S`$. The last edge enters $`j`$ from some $`i\in S\setminus\{j\}`$, and the part before it must itself be a shortest path over $`S\setminus\{j\}`$ ending in $`i`$ (otherwise replace it by a shorter one — **principle of optimality**). Hence
+
+```math
+C(\{j\},j)=d_{1j},\qquad C(S,j)=\min_{i\in S\setminus\{j\}}\big[C(S\setminus\{j\},i)+d_{ij}\big],\qquad
+L^*=\min_{j}\big[C(\{2..n\},j)+d_{j1}\big].
+```
+
+There are $`(n-1)2^{n-2}`$ states, each needing $`O(n)`$ work: **time $`O(n^22^n)`$, memory $`O(n2^n)`$**. For $`n=16`$ this is $`\approx10^7`$ operations (0.96 s here); each extra city multiplies the time by about 2.3.
+
+**(c) The 1-tree lower bound.** A **1-tree** is a spanning tree on cities $`2,\dots,n`$ plus the two cheapest edges at city 1. Every tour is a spanning tree on $`2..n`$ (delete city 1: a path) plus two edges at city 1, so it is a 1-tree and the cheapest 1-tree is no longer than the optimal tour. With node penalties $`\pi_i`$ the modified lengths are $`d_{ij}+\pi_i+\pi_j`$; every tour visits each city twice, so a tour's modified length is $`L+2\sum_i\pi_i`$ regardless of the tour, whereas the cheapest 1-tree may change. Therefore for **every** $`\pi`$
+
+```math
+L^*\ \ge\ w(\pi)=\min_{\text{1-trees }T}\Big(\sum_{(i,j)\in T}(d_{ij}+\pi_i+\pi_j)\Big)-2\sum_i\pi_i ,
+```
+
+and the **Held–Karp bound** is $`\max_\pi w(\pi)`$ (a concave function, maximised by subgradient steps $`\pi_i\leftarrow\pi_i+t\,(\deg_T(i)-2)`$: raise the penalty of cities with too many tree edges, lower it for leaves). This is the bound used for the 40-city instance (498.8, 1.9 % below the optimum 508.5).
+
+**(d) Why the Metropolis rule samples the Boltzmann distribution.** With symmetric proposals and acceptance probability $`\min\{1,e^{-\Delta/T}\}`$ the transition probabilities satisfy $`P_{xy}\,e^{-f(x)/T}=P_{yx}\,e^{-f(y)/T}`$: if $`f(y)\le f(x)`$ the left side is $`q\,e^{-f(x)/T}`$ and the right side is $`q\,e^{-f(y)/T}\,e^{-(f(x)-f(y))/T}=q\,e^{-f(x)/T}`$; the other case is symmetric. This **detailed balance** makes $`\pi_T(x)\propto e^{-f(x)/T}`$ stationary (full argument in Problem P16.8).
+
 ## 5. Worked numerical examples
 
-> **Instances used throughout.** **S6** — the six-city TSP of Chapter 7 (Example 7.6; optimum 59). **B15** — 15 random cities (`random_instance(15, 1)`), exact optimum by Held–Karp dynamic programming: **{{EX15}}**. **C40** — 40 random cities (`random_instance(40, 2)`): exact optimisation is out of reach, so there are two references: the **Held–Karp 1-tree lower bound {{LB40}}** (subgradient ascent; no tour can be shorter) and the **best known tour {{BK40}}** (best of all runs in this chapter), which is at most {{GAPLB}} % above the optimum.
+> **Instances used throughout.** **S6** — the six-city TSP of Chapter 7 (Example 7.6; optimum 59). **B15** — 15 random cities (`random_instance(15, 1)`), exact optimum by Held–Karp dynamic programming: **{{EX15}}**. **C40** — 40 random cities (`random_instance(40, 2)`): exact optimisation is out of reach, so there are two references: the **Held–Karp 1-tree lower bound {{LB40}}** (subgradient ascent; no tour can be shorter) and the **best known tour {{BK40}}** (best of all runs in this chapter), which is at most {{GAPLB}} % above the optimum. (**Chapter 19 later solves C40 exactly by integer programming: the optimum is 508.52, so the best known tour is optimal and every gap in this chapter is a true gap to the optimum.**)
 
 ### Example 16.1 — Nearest neighbour and 2-opt on the six-city TSP
 
@@ -139,9 +168,7 @@ Because the algorithms are random, a single run proves nothing. A defensible com
 
 **Step 1 — One iteration.** Current tour 1-6-2-3-5-4 (length 59), $`T=5`$.
 
-![Handwritten card — annealing step](images/fig16_card_sa.png)
-
-*Handwritten card: the proposed move is uphill ($`\Delta=+6`$), is accepted with probability 0.301, and with the random number $`u=0.25`$ the worse tour is accepted — this is how SA leaves a local optimum.*
+{{STEPS_fig16_card_sa}}
 
 **Step 2 — Acceptance probabilities** for two uphill steps at three temperatures:
 
@@ -165,9 +192,7 @@ At $`T=5`$ a rise of 10 is accepted 14 % of the time; at $`T=0.5`$ almost never:
 
 ### Example 16.4 — Genetic algorithm: order crossover by hand, then a run
 
-![Handwritten card — order crossover](images/fig16_card_ox.png)
-
-*Handwritten card: the child inherits the segment 3-4-5 from parent 1 and the relative order of the other cities from parent 2; no city is lost or duplicated.*
+{{STEPS_fig16_card_ox}}
 
 **GA run** (population 40, tournament size 3, $`p_c=0.9`$, swap mutation $`p_m=0.4`$, two elites, 20 000 evaluations, 30 seeds). On **B15** the GA found the exact optimum in 24 of 30 runs (mean gap 2.06 %, worst 21.5 %); on **C40** it is far behind (mean gap 19.4 %, Example 16.6). A plain GA with OX and swap mutation is a weak TSP method at this budget because it has no local search; **memetic** algorithms (GA + 2-opt on each child) are the standard fix and are a good extension exercise.
 
@@ -204,6 +229,8 @@ Instances: **K1** — Chapter 7 (values 28, 35, 20, 29, 39; weights 4, 12, 6, 3,
 SA is significantly better than each other method on this instance (p < 0.001 in all four comparisons; with four comparisons even a Bonferroni threshold of 0.0125 is met).
 
 **Guarantee.** The mean SA tour is within **{{EX166_LB}} %** of the 1-tree lower bound: *whatever the true optimum is, SA's average tour is at most that much longer*.
+
+**A caution — the seeds matter too.** The 30-run mean of SA depends on which 30 random seeds were used. [Chapter 19](Ch19-Computational-Experiments) repeats the whole 30-run experiment with 20 independent master seeds: the SA mean gap ranges from 1.1 % to 2.3 % (standard deviation 0.36 percentage points), so the 1.12 % reported above is at the favourable end of that range. All 20 values are still below the VNS mean of 2.53 % reported here, so the ranking of SA over VNS on this instance survives, but the second decimal of any single 30-run mean should not be trusted.
 
 **A caution — one instance is not a benchmark.** Over **12** different 30-city instances (10 runs each, same budget) the picture changes (Example 16.7 and Problem P16.9): the differences between SA, tabu, VNS and multistart are **not** statistically significant there. Conclusions must be stated for the instance set you actually tested.
 
@@ -255,6 +282,72 @@ SA is significantly better than each other method on this instance (p < 0.001 in
 
 Only the GA differs significantly from SA; the other four methods are statistically indistinguishable at this budget on these instances.
 
+### Example 16.8 — Held–Karp by hand, and the 1-tree lower bound, on four cities
+
+Cities 1–4 of the Chapter 7 instance, distances
+
+```math
+D=\begin{pmatrix}0&5&20&10\\5&0&16&14\\20&16&0&25\\10&14&25&0\end{pmatrix}.
+```
+
+**Step 1 — Single-city sets** ($`C(\{j\},j)=d_{1j}`$): $`C(\{2\},2)=5`$, $`C(\{3\},3)=20`$, $`C(\{4\},4)=10`$.
+
+**Step 2 — Two-city sets** ($`C(S,j)=C(S\setminus\{j\},i)+d_{ij}`$):
+
+| $`S`$ | end $`j`$ | computation | $`C(S,j)`$ |
+|---|---|---|---|
+| {2,3} | 2 | $`C(\{3\},3)+d_{32}=20+16`$ | 36 |
+| {2,3} | 3 | $`C(\{2\},2)+d_{23}=5+16`$ | 21 |
+| {2,4} | 2 | $`C(\{4\},4)+d_{42}=10+14`$ | 24 |
+| {2,4} | 4 | $`C(\{2\},2)+d_{24}=5+14`$ | 19 |
+| {3,4} | 3 | $`C(\{4\},4)+d_{43}=10+25`$ | 35 |
+| {3,4} | 4 | $`C(\{3\},3)+d_{34}=20+25`$ | 45 |
+
+**Step 3 — The full set $`\{2,3,4\}`$** (minimum over the previous city):
+
+```math
+\begin{aligned}
+C(\{2,3,4\},2)&=\min\{C(\{3,4\},3)+d_{32},\ C(\{3,4\},4)+d_{42}\}=\min\{35+16,\ 45+14\}=51\\
+C(\{2,3,4\},3)&=\min\{C(\{2,4\},2)+d_{23},\ C(\{2,4\},4)+d_{43}\}=\min\{24+16,\ 19+25\}=40\\
+C(\{2,3,4\},4)&=\min\{C(\{2,3\},2)+d_{24},\ C(\{2,3\},3)+d_{34}\}=\min\{36+14,\ 21+25\}=46
+\end{aligned}
+```
+
+**Step 4 — Close the tour:** $`51+d_{21}=56`$, $`40+d_{31}=60`$, $`46+d_{41}=56`$. Minimum **56**, e.g. the tour $`1\to2\to3\to4\to1`$ ($`5+16+25+10`$) and its reverse. **Check** by enumerating all three distinct tours: $`1\text{-}2\text{-}3\text{-}4`$: 56; $`1\text{-}2\text{-}4\text{-}3`$: $`5+14+25+20=64`$; $`1\text{-}3\text{-}2\text{-}4`$: $`20+16+14+10=60`$ ✓.
+
+**Step 5 — The 1-tree bound with $`\pi=0`$.** Remove city 1; the minimum spanning tree on $`\{2,3,4\}`$ uses the edges 2–4 (14) and 2–3 (16): weight 30. The two cheapest edges at city 1: 1–2 (5) and 1–4 (10): weight 15. 1-tree weight $`=45\le56`$ ✓ (a lower bound, 19.6 % below the optimum).
+
+**Step 6 — Improve it with node penalties.** Using $`\pi=`$ {{OT_PI}} the modified distances $`d_{ij}+\pi_i+\pi_j`$ are
+
+{{OT_TAB}}
+
+The cheapest 1-tree has MST edges {{OT_MST}} and city-1 edges {{OT_C1}}; its modified weight is {{OT_W}}, and subtracting $`2\sum\pi_i={{OT_SUM}}`$ gives the bound **{{OT_BOUND}}** — still $`\le56`$ ✓ and better than 45. (A search over integer penalties in $`[-6,6]^4`$ reaches 56: the bound is tight for this tiny instance.)
+
+> **Result.** $`L^*=56`$ by Held–Karp (3 table layers, 12 entries), and the Held–Karp bound is $`45`$ at $`\pi=0`$ and up to $`56`$ after optimising $`\pi`$.
+
+### Example 16.9 — 0–1 knapsack: greedy and dynamic programming by hand
+
+The Chapter 8 instance: items $`(w,v)=(3,4),(4,4),(2,3),(5,8),(3,5)`$, capacity 9.
+
+**Step 1 — Ratio greedy.** Ratios $`v/w`$: $`1.33,\ 1.00,\ 1.50,\ 1.60,\ 1.67`$; order 5, 4, 3, 1, 2. Take item 5 (weight 3, value 5), item 4 (weight 8 in total, value 13); item 3 needs weight 2 but only 1 is left; items 1 and 2 do not fit. **Greedy value 13.**
+
+**Step 2 — DP recurrence.** $`f(i,c)=\max\{f(i-1,c),\ f(i-1,c-w_i)+v_i\}`$ ($`f(i-1,c-w_i)`$ only if $`c\ge w_i`$). Table of $`f(i,c)`$, rows = items considered, columns = capacity $`c=0,\dots,9`$:
+
+| $`i`$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 (3,4) | 0 | 0 | 0 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+| 2 (4,4) | 0 | 0 | 0 | 4 | 4 | 4 | 4 | 8 | 8 | 8 |
+| 3 (2,3) | 0 | 0 | 3 | 4 | 4 | 7 | 7 | 8 | 8 | 11 |
+| 4 (5,8) | 0 | 0 | 3 | 4 | 4 | 8 | 8 | 11 | 12 | 12 |
+| 5 (3,5) | 0 | 0 | 3 | 5 | 5 | 8 | 9 | 11 | 13 | 13 |
+
+Example entries: $`f(4,8)=\max\{f(3,8),\,f(3,3)+8\}=\max\{8,\,4+8\}=12`$; $`f(5,9)=\max\{f(4,9),\,f(4,6)+5\}=\max\{12,\,8+5\}=13`$.
+
+**Step 3 — Traceback** from $`f(5,9)=13`$: $`f(5,9)\ne f(4,9)`$ (13 ≠ 12), so item 5 is taken, $`c=9-3=6`$; $`f(4,6)=8\ne f(3,6)=7`$, so item 4 is taken, $`c=6-5=1`$; $`f(3,1)=0=f(2,1)=f(1,1)=0`$, so items 3, 2, 1 are not taken.
+
+> **Result.** Optimal selection $`\{4,5\}`$, weight 8, value **13**; greedy finds the same here. The DP table has $`5\times10=50`$ entries, i.e. $`O(nW)`$ work — the benchmark any metaheuristic must beat (Example 16.5).
+
 ## 6. Computational implementation
 
 **Python (NumPy only)** — `code/meta_tools.py`
@@ -275,6 +368,8 @@ lb = one_tree_bound(D)                                                         #
 best, tour, history = aco(D15, np.random.default_rng(0), ants=10, iters=100)   # ant system demonstration
 print(gap(L, lb))                                                              # percent above the lower bound
 ```
+
+The derivations and hand-worked numericals of Sections 4–5 (exact fractions, tables, identities) are checked by `code/derivation_checks.py`; all its assertions pass.
 
 **Verified output** (`python code/ch16_examples.py`; the experiments themselves are run once with `python code/ch16_experiment.py study|sens_sa|sens_ga_pm|sens_ga_pop|budget|profile|knap` and cached):
 

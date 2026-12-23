@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 from scipy import stats
 from sim_tools import *
 from generate_figures import BLUE, ORANGE, GREEN, RED, GREY, PURPLE
-from handwritten_cards import card
+from handwritten_cards import card, RECORD
+from numerical_steps import steps_md
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "images"); W = os.path.join(HERE, "..")
 def save(n): plt.savefig(os.path.join(OUT, n), bbox_inches="tight", facecolor="white"); plt.close()
 L = lambda n: json.load(open(os.path.join(W, "code", "ch17_results", n + ".json")))
@@ -106,6 +107,15 @@ for k, d in vr2.items(): rows.append((k.replace("sin^2(2 pi u)", "$`\\sin^2(2\\p
 R['VR2_TAB'] = tab(["Integrand on $`[0,1]`$", "plain variance", "antithetic variance", "plain / antithetic", "stratified variance", "plain / stratified"], rows)
 # hand problems
 R['P175_D'] = "0.2275"
+# ---- Example 17.11: one simulated PERT project by hand
+ACT_ = {"A": (2, 3, 4, []), "B": (2, 3, 4, []), "C": (1, 2, 3, ["A"]), "D": (3, 5, 7, ["A"]), "E": (2, 4, 6, ["B"]), "F": (2, 3, 4, ["C", "D"]), "G": (4, 6, 8, ["D", "E"]), "H": (1, 2, 3, ["F", "G"]), "I": (3, 4, 5, ["E"]), "J": (2, 3, 4, ["H", "I"])}
+U_ = {"A": .5, "B": .9, "C": .5, "D": .85, "E": .95, "F": .5, "G": .2, "H": .5, "I": .5, "J": .5}; dur_ = {k: float(tri_inv(np.array([U_[k]]), *ACT_[k][:3])[0]) for k in ACT_}; ES_ = {}; EF_ = {}
+for k in ACT_: ES_[k] = max([EF_[p_] for p_ in ACT_[k][3]], default=0.0); EF_[k] = ES_[k] + dur_[k]
+path_ = ["J"]
+while ACT_[path_[-1]][3]:
+    pr = [p_ for p_ in ACT_[path_[-1]][3] if abs(EF_[p_] - ES_[path_[-1]]) < 1e-9]; path_.append(pr[0])
+R['PERT_DRAW_TAB'] = tab(["Activity", "predecessors", "$`(a,m,b)`$", "$`u`$", "duration", "ES", "EF"], [(k, ", ".join(ACT_[k][3]) or "–", f"({ACT_[k][0]}, {ACT_[k][1]}, {ACT_[k][2]})", f"{U_[k]:.2f}", f"{dur_[k]:.3f}", f"{ES_[k]:.3f}", f"{EF_[k]:.3f}") for k in ACT_]); R['PERT_DRAW_T'] = f"{EF_['J']:.3f}"; R['PERT_DRAW_PATH'] = "–".join(path_[::-1])
+for k_, (t_, l_) in RECORD.items(): R['STEPS_' + k_[:-4]] = steps_md(t_, l_)
 tpl = open(os.path.join(HERE, "ch17_template.md")).read()
 for k, v_ in R.items(): tpl = tpl.replace("{{" + k + "}}", str(v_))
 print("unfilled:", re.findall(r"\{\{(\w+)\}\}", tpl)); open(os.path.join(W, "Ch17-Simulation.md"), "w").write(tpl)

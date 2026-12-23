@@ -13,8 +13,13 @@ def T(v):
     v = sp.nsimplify(v); return sp.latex(v)
 def TV(vs): return r"\left(" + r",\ ".join(T(x) for x in vs) + r"\right)"
 
+RECORD = {}      # fname -> (title, lines): every worked numerical is recorded so numerical_steps.steps_md can typeset it
+DRAW = False     # handwriting-style PNGs are retired (draft 12): the wiki shows typeset step-by-step numericals instead
+
 def card(fname, title, lines, outdir, width=8.2, line_h=0.62):
-    """lines: list of (kind, text); kind in 'given','step','eq','note','ok','box'."""
+    """lines: list of (kind, text); kind in 'given','step','eq','note','ok','box'. Records the worked numerical; draws a PNG only if DRAW is True."""
+    RECORD[fname] = (title, lines)
+    if not DRAW: return
     plt.rcParams.update({"font.family": "Caveat", "mathtext.fontset": "custom", "mathtext.rm": "Caveat", "mathtext.it": "Caveat", "mathtext.bf": "Caveat:bold", "mathtext.fallback": "cm"})
     h = line_h * (len(lines) + 2.2); fig = plt.figure(figsize=(width, h)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, width); ax.set_ylim(0, h); ax.axis("off")
     ax.add_patch(plt.Rectangle((0, 0), width, h, color=PAPER))

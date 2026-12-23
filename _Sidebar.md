@@ -167,7 +167,7 @@
 
 - [Monte Carlo & variance reduction](Ch17-Simulation#4-mathematical-formulation)
 - [Discrete-event simulation, input & output analysis](Ch17-Simulation#4-mathematical-formulation)
-- [Worked examples (8)](Ch17-Simulation#5-worked-numerical-examples)
+- [Worked examples (11)](Ch17-Simulation#5-worked-numerical-examples)
 - [Code](Ch17-Simulation#6-computational-implementation)
 - [Practice with solutions](Ch17-Simulation#9-practice-problems)
 
@@ -176,12 +176,21 @@
 
 - [Smoothing, Holt–Winters, ARIMA](Ch18-Forecasting-and-DSS#4-mathematical-formulation)
 - [DSS architecture](Ch18-Forecasting-and-DSS#48-decision-support-systems)
-- [Worked examples & case studies (8)](Ch18-Forecasting-and-DSS#5-worked-numerical-examples)
+- [Worked examples & case studies (12)](Ch18-Forecasting-and-DSS#5-worked-numerical-examples)
 - [Code](Ch18-Forecasting-and-DSS#6-computational-implementation)
 - [Practice with solutions](Ch18-Forecasting-and-DSS#9-practice-problems)
 
 </details>
-- 🚧 [19. Computational Experiments and Research Methodology](Ch19-Computational-Experiments)
+<details><summary>✅ 19. Computational Experiments and Research Methodology</summary>
+
+- [Experimental design & benchmark libraries](Ch19-Computational-Experiments#4-mathematical-formulation)
+- [Tests, corrections, performance profiles](Ch19-Computational-Experiments#4-mathematical-formulation)
+- [Worked examples & capstone (9)](Ch19-Computational-Experiments#5-worked-numerical-examples)
+- [Code](Ch19-Computational-Experiments#6-computational-implementation)
+- [Practice with solutions](Ch19-Computational-Experiments#9-practice-problems)
+- [Mini-paper template](Mini-Paper-Template)
+
+</details>
 
 **Resources**
 

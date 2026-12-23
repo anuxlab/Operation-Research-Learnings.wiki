@@ -377,6 +377,10 @@ DP answer: k = (2, 1, 2), reliability = 0.6115; the best five candidates (enumer
 | (2, 1, 1) | 12 | 0.4368 |
 | (1, 2, 1) | 13 | 0.4032 |
 
+![Figure 8.7](images/fig08_reliability.png)
+
+*Figure 8.7 — the best five reliability allocations of Example 8.7 (the DP optimum in green).*
+
 **Answer:** 2 units of component 1, 1 of component 2, 2 of component 3: cost $`6+4+4=14`$, reliability $`(1-0.3^2)(0.8)(1-0.4^2)=0.91\times0.8\times0.84=0.6115`$.
 
 *Interpretation:* money goes where the marginal gain in reliability per unit of cost is largest — components 1 and 3 get duplicated.

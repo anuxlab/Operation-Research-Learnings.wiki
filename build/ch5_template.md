@@ -130,7 +130,7 @@ d_{ij}=c_{ij}-u_i-v_j
 **Step 4 — Improve.** Otherwise let $(p,q)$ have the most negative $d_{pq}$. Adding the cell $(p,q)$ to the tree creates exactly one **closed loop** (alternating horizontal/vertical moves through basic cells). Label the loop cells $+,-,+,-,\dots$ starting with $+$ at $(p,q)$.
 
 ```math
-\theta=\min\{x_{ij}:(i,j)\ \text{a “−” cell}\},\qquad x_{ij}\leftarrow x_{ij}\pm\theta
+\theta=\min\{x_{ij}:(i,j)\ \text{a ``-'' cell}\},\qquad x_{ij}\leftarrow x_{ij}\pm\theta
 ```
 
 The cost changes by $\theta\,d_{pq}<0$. A “−” cell that reaches 0 leaves the basis.

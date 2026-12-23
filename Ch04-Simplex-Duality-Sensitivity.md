@@ -177,7 +177,7 @@ In rare cases (first exhibited by E. M. L. Beale) Dantzig's rule can **cycle** t
 | Remedy | Idea |
 |---|---|
 | **Bland's rule** ([Bland 1977](https://doi.org/10.1287/moor.2.2.103)) | Entering: smallest index among improving $`d_j`$; leaving: smallest index among ratio ties. Guarantees termination, but is slow. |
-| Lexicographic ratio test | Break ties by comparing rows of $`[B^{-1}b\ |\ B^{-1}]`$ lexicographically |
+| Lexicographic ratio test | Break ties by comparing rows of $`[B^{-1}b\ \vert\ B^{-1}]`$ lexicographically |
 | Perturbation | Replace $`b`$ by $`b+(\varepsilon,\varepsilon^2,\dots,\varepsilon^m)`$, which removes ties |
 
 In practice, cycling is extremely rare; solvers use perturbation and randomisation.
